@@ -91,3 +91,12 @@ p{font-size:28px;line-height:1.5;margin:0;color:var(--soft)}
 .pkgs{display:flex;gap:12px;flex-wrap:wrap}
 .pkg{font-family:'JetBrains Mono',Consolas,monospace;font-size:26px;font-weight:600;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 18px}
 .st .sc{font-size:24px;color:var(--faint);margin-bottom:-10px}
+.cks{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:8px 48px}
+.ck{display:grid;grid-template-columns:1fr 180px 260px;gap:24px;align-items:center;padding:24px 0;border-bottom:1px solid var(--line)}
+.ck:last-child{border-bottom:none}
+.ck .bug{font-size:34px;color:var(--ink);font-weight:500}
+.ck .o{text-align:center;font-size:40px;font-weight:900}
+.ck .x{color:var(--orange)}
+.ck .ok{color:var(--green);background:var(--greenbg);border-radius:14px;padding:6px 0;font-size:34px}
+.ck.head{padding:18px 0}
+.ck.head p{font-size:26px;font-weight:700;color:var(--faint)}

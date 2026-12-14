@@ -37,13 +37,12 @@
 <aside>{{회차마다 다른 착수 전 수치 등}}</aside>
 </section>
 
-<!-- ④ 이전/이후 두 칸 (수치가 없는 동작 개선) -->
+<!-- ④ 버그 체크리스트 (수치가 없는 동작 개선) — 문장으로 이전/이후를 풀지 않는다. 버그 이름 짧게 + 이전 ✕ + 이후 「✓ 해결」 -->
 <section id="t3">
-<div class="top"><p class="eyebrow">03 · {{주제}} · {{상태}}</p><div class="pkgs"><span class="pkg">{{패키지 id}}</span><span class="pkg">{{패키지 id}}</span></div></div>
-<h2>{{결론 한 줄}}</h2>
-<div class="ba">
-<div class="col bad"><p class="t">이전</p><div class="ln"><span class="m">✕</span><p>{{문제 한 줄}}</p></div></div>
-<div class="col good"><p class="t">이후</p><div class="ln"><span class="m">✓</span><p>{{고친 뒤 한 줄}}</p></div></div>
+<div class="top"><p class="eyebrow">03 · {{주제}} · {{상태}}</p><div class="pkgs"><span class="pkg">{{패키지 id}}</span></div></div>
+<h2>{{무엇}} 버그 {{N}}건 해결</h2>
+<div class="cks"><div class="ck head"><p class="bug">버그</p><p class="o">이전</p><p class="o">이후</p></div>
+<div class="ck"><p class="bug">{{버그 한 줄 — 짧게}}</p><p class="o x">✕</p><p class="o ok">✓ 해결</p></div>
 </div>
-<aside>{{남은 것}}</aside>
+<aside>{{날짜별로 무엇을 고쳤나 · 남은 것}}</aside>
 </section>
