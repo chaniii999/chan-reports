@@ -1,6 +1,6 @@
 <!--
   주간 정기회의 보고서 프레임 (재사용 골격) — weekly-report 스킬의 산출 골격. 작성 규칙은 SKILL.md.
-  프레임 버전: v3.0.0  (변경 시 SKILL.md §버전 관리대로 bump + 세 곳 동기화 · 이력은 CHANGELOG.md)
+  프레임 버전: v3.1.0  (변경 시 SKILL.md §버전 관리대로 bump + 세 곳 동기화 · 이력은 CHANGELOG.md)
   성격: 정기회의 5분 발표용. 일일 보고서를 날짜순으로 취합하지 않는다 — 그 주의 **중심 주제 2~3개**를 골라
         주제마다 「문제 → 한 일 → 전후 수치 → 남은 것·다음」 이야기로 설명한다. 주제에 안 든 작업은 「그 밖의 작업」 한 줄씩.
   사용법: 이 파일 복사 → {{...}} 채우기 → 주제 카드 2~3개(w3 는 선택) → 그 밖의 작업 → 타임라인(접힘) → Artifact 발행.
@@ -138,7 +138,9 @@
   .status.wip  { color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent-border); }
   .status.todo { color: var(--ink-faint); background: var(--cause-bg); border: 1px solid var(--line); }
   /* 주제 한 줄 — 왜 이 주제인가(제목 아래) */
-  .topic-why { margin: -6px 0 16px; font-size: 15.5px; color: var(--ink-soft); }
+  .topic-key { margin: -6px 0 16px; font-size: 15.5px; color: var(--ink-soft); }
+  .topic-key b { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .topic-key .k { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--accent); margin-right: 8px; }
   .rows { display: flex; flex-direction: column; gap: 11px; }
   .row { display: flex; flex-direction: column; gap: 5px; border-radius: 9px; padding: 13px 15px; }
   .row .label { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
@@ -301,12 +303,12 @@
     <article class="work reveal" id="w1">
       <div class="work-head">
         <span class="wnum">01</span><span class="tag feat">{{TAG}}</span>
-        <h3>{{주제 1 — 무엇이 좋아졌나, 결과형 한 문장}}</h3>
+        <h3>{{중심 기능·로직 + 한 일 — 예: 모델 저장소 전체 최적화}}</h3>
         <span class="status done">{{완료}}</span><!-- class: done(완료)|wip(진행중)|todo(예정) -->
       </div>
-      <p class="topic-why">{{왜 이번 주의 주제인가 — 누가 무엇에 불편했나 한 줄}}</p>
+      <p class="topic-key"><span class="k">가장 큰 개선</span>{{지표 <b>이전 → 이후</b> 또는 가장 큰 작업 한 줄}}</p>
       <div class="rows">
-        <div class="row cause"><span class="label">문제</span><div class="val"><ul><li>{{이전에 어땠나 — 사용자가 겪은 증상}}</li><li>{{원인 한 줄}}</li></ul></div></div>
+        <div class="row cause"><span class="label">문제</span><div class="val"><ul><li>{{누가 무엇에 불편했나 — 이전 증상}}</li><li>{{원인 한 줄}}</li></ul></div></div>
         <div class="row did"><span class="label">한 일</span><div class="val"><ul><li>{{한 일 1}}<span class="when">{{MM/DD}}</span></li><li>{{한 일 2}}<span class="when">{{MM/DD}}</span></li></ul></div></div>
         <div class="row did"><span class="label">전후 수치</span><div class="val">
           <div class="metrics">
@@ -337,10 +339,10 @@
     <article class="work reveal" id="w2">
       <div class="work-head">
         <span class="wnum">02</span><span class="tag fix">{{TAG}}</span>
-        <h3>{{주제 2}}</h3>
+        <h3>{{중심 기능·로직 + 한 일}}</h3>
         <span class="status wip">{{진행중}}</span>
       </div>
-      <p class="topic-why">{{왜 이번 주의 주제인가}}</p>
+      <p class="topic-key"><span class="k">가장 큰 개선</span>{{지표 <b>이전 → 이후</b> 또는 가장 큰 작업 한 줄}}</p>
       <div class="rows">
         <div class="row cause"><span class="label">문제</span><div class="val"><ul><li>{{이전 증상}}</li></ul></div></div>
         <div class="row did"><span class="label">한 일</span><div class="val"><ul><li>{{한 일}}<span class="when">{{MM/DD}}</span></li></ul></div></div>
@@ -353,10 +355,10 @@
     <article class="work reveal" id="w3">
       <div class="work-head">
         <span class="wnum">03</span><span class="tag feat">{{TAG}}</span>
-        <h3>{{주제 3}}</h3>
+        <h3>{{중심 기능·로직 + 한 일}}</h3>
         <span class="status wip">{{진행중}}</span>
       </div>
-      <p class="topic-why">{{왜 이번 주의 주제인가}}</p>
+      <p class="topic-key"><span class="k">가장 큰 개선</span>{{지표 <b>이전 → 이후</b> 또는 가장 큰 작업 한 줄}}</p>
       <div class="rows">
         <div class="row cause"><span class="label">문제</span><div class="val"><ul><li>{{이전 증상}}</li></ul></div></div>
         <div class="row did"><span class="label">한 일</span><div class="val"><ul><li>{{한 일}}<span class="when">{{MM/DD}}</span></li></ul></div></div>
@@ -397,7 +399,7 @@
     <p class="note">{{이월·블로커·외부 대기 — 없으면 줄 삭제}}</p>
   </section>
 
-  <footer>{{ORG}} · {{YEAR}} · 주간 정기회의 보고서 템플릿 v3.0.0</footer>
+  <footer>{{ORG}} · {{YEAR}} · 주간 정기회의 보고서 템플릿 v3.1.0</footer>
 </div>
 
 <script>
