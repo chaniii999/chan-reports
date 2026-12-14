@@ -1,437 +1,326 @@
 <!--
   주간 정기회의 보고서 프레임 (재사용 골격) — weekly-report 스킬의 산출 골격. 작성 규칙은 SKILL.md.
-  프레임 버전: v3.1.0  (변경 시 SKILL.md §버전 관리대로 bump + 세 곳 동기화 · 이력은 CHANGELOG.md)
+  프레임 버전: v3.2.0  (변경 시 SKILL.md §버전 관리대로 bump + 세 곳 동기화 · 이력은 CHANGELOG.md)
   성격: 정기회의 5분 발표용. 일일 보고서를 날짜순으로 취합하지 않는다 — 그 주의 **중심 주제 2~3개**를 골라
-        주제마다 「문제 → 한 일 → 전후 수치 → 남은 것·다음」 이야기로 설명한다. 주제에 안 든 작업은 「그 밖의 작업」 한 줄씩.
-  사용법: 이 파일 복사 → {{...}} 채우기 → 주제 카드 2~3개(w3 는 선택) → 그 밖의 작업 → 타임라인(접힘) → Artifact 발행.
+        주제마다 「문제 → 한 일 → 전후 수치 → 남은 것·다음」 으로 설명한다. 주제에 안 든 작업은 「그 밖의 작업」 한 줄씩.
+  디자인(v3.2.0): 포멀·단정. 색은 남색 하나만 아껴 쓰고, 카드는 평평한 흰 면 + 가는 선. 수치는 맨 위 「주요 수치」 띠와
+        주제마다 표(지표 | 이전 | 이후 | 변화)로 크게·오른쪽 정렬. 움직임 없음(처음부터 다 보인다).
+  사용법: 이 파일 복사 → {{...}} 채우기 → 주요 수치(주제 수만큼) → 주제 카드 2~3개(w3 는 선택) → 그 밖의 작업 → 타임라인(접힘) → 발행.
           CSS/스크립트는 손대지 않는다(프레임 고정).
   제목 규칙: "{{MONTH}}월 {{WEEKNUM}}주차 주간 정기회의 보고서"
     - 회의일 D = 보고 주의 회의 요일.  기간 = (D−7) ~ (D−1).
     - MONTH = D의 월,  WEEKNUM = D가 그 달의 몇째 주 = ceil(D.일 / 7)  (1~7일=1, 8~14=2 …).
   작성자: {{AUTHOR}} — report-config.json 의 author + authorTitle 을 채운다(하드코딩 금지).
-  데모뷰: 주제 1건당 .demo 1개(선택). ① 캡처/GIF → <img src="data:image/...;base64,…">  ②인라인 SVG 스키매틱
-          ③ 둘 다 불가 → 데모 블록째 삭제(v3.0.0). (외부 URL 금지 — CSP, data-URI 만)
-  TAG class: bug | fix | feat | chore | docs.   넘버링: 두 자리(01 02 03). 목차·본문 1:1.
+  데모뷰: 주제 1건당 .demo 0~1개(선택). ① <img src="data:image/...;base64,…"> ② 인라인 SVG ③ 없으면 블록째 삭제. (외부 URL 금지 — CSP)
+  넘버링: 두 자리(01 02 03). 목차·본문 1:1.
 -->
 <title>주간 정기회의 보고서 — {{MONTH}}월 {{WEEKNUM}}주차</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <style>
+  /* 레이아웃: 단일 본문 열(760px) + 넓은 화면에서 왼쪽 목차. 수치는 띠와 표로 모은다. */
   :root {
-    /* 정기회의용 고대비 팔레트(일일과 분리) — 선명한 블루 accent + 진한 텍스트/테두리 + 또렷한 카드 분리 */
-    --ground: #e9eef5; --panel: #ffffff;
-    --ink: #0d1520; --ink-soft: #36424f; --ink-faint: #65707c;
-    --line: #c6d1de; --line-soft: #d8e0ea; --hover-bg: #dde6f1;
-    --accent: #0a5fc2; --accent-soft: #d6e6fb; --accent-border: #99c2ef;
-    --bug: #cc2b1f; --bug-bg: #fbdedb; --bug-bd: #ef9f97;
-    --feat: #14823f; --feat-bg: #d4eedd; --feat-bd: #8ed2a9;
-    --fix: #135fc4; --fix-bg: #d8e7fb; --fix-bd: #9cc3f0;
-    --chore: #475463; --chore-bg: #e3e8ef; --chore-bd: #c2cdda;
-    --docs: #0c757f; --docs-bg: #cfeced; --docs-bd: #8ed2d6;
-    --warn: #a9651a; --good: #14823f;
-    --cause-bg: #e8edf3; --cause-bd: #d2dae4;
-    --result-ink: #103456; --result-ink-strong: #082541;
-    --verdict-bg: var(--feat-bg); --verdict-bd: var(--feat-bd);
-    --verdict-ink: #0f5a30; --verdict-ink-strong: #084021;
-    --hero-from: #1666cf; --hero-to: #07274f; --hero-ink: #f6faff; --hero-faint: rgba(255,255,255,0.78);
-    --hero-glass: rgba(255,255,255,0.15); --hero-glass-bd: rgba(255,255,255,0.32); --hero-ghost: rgba(255,255,255,0.15);
-    --shadow: 0 12px 30px rgba(10,38,74,0.16);
-    --card-shadow: 0 1px 2px rgba(13,28,52,0.06), 0 5px 16px rgba(13,28,52,0.05);
-    --mono: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
-    --sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    --bg: #f4f5f7; --panel: #ffffff; --panel-sub: #f8f9fb;
+    --ink: #17202b; --ink-soft: #46515e; --ink-faint: #7b8591;
+    --line: #dde1e6; --line-strong: #c3c9d1;
+    --accent: #1f3f66; --accent-soft: #e8eef5;
+    --font-text: "Noto Sans KR", "Pretendard", -apple-system, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    --font-num: "IBM Plex Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
   }
   @media (prefers-color-scheme: dark) {
-    :root {
-      --ground: #0b0f15; --panel: #18202b;
-      --ink: #f2f6fb; --ink-soft: #b8c3d0; --ink-faint: #7e8a98;
-      --line: #34404d; --line-soft: #232c37; --hover-bg: #232f3c;
-      --accent: #57a6f5; --accent-soft: #133255; --accent-border: #335a82;
-      --bug: #f4948b; --bug-bg: #38211e; --bug-bd: #563531;
-      --feat: #6ddb9d; --feat-bg: #15291f; --feat-bd: #2f4d39;
-      --fix: #6fb5f6; --fix-bg: #122a3f; --fix-bd: #2d4c6b;
-      --chore: #9fabb8; --chore-bg: #222b35; --chore-bd: #38434f;
-      --docs: #5cc6cd; --docs-bg: #102b2e; --docs-bd: #294e52;
-      --warn: #e3ad60; --good: #6ddb9d;
-      --cause-bg: #1e2731; --cause-bd: #303b47;
-      --result-ink: #d2e6fb; --result-ink-strong: #ecf4fd;
-      --verdict-bg: #15291f; --verdict-bd: #2f4d39;
-      --verdict-ink: #9be0b8; --verdict-ink-strong: #c8f1d8;
-      --hero-from: #1f5da0; --hero-to: #081a2e; --hero-ink: #f1f6fc; --hero-faint: rgba(241,246,252,0.7);
-      --hero-glass: rgba(255,255,255,0.09); --hero-glass-bd: rgba(255,255,255,0.18); --hero-ghost: rgba(255,255,255,0.07);
-      --shadow: 0 14px 36px rgba(0,0,0,0.55);
-      --card-shadow: 0 1px 2px rgba(0,0,0,0.4), 0 6px 18px rgba(0,0,0,0.3);
+    :root:not([data-theme="light"]) {
+      --bg: #12161b; --panel: #1a1f26; --panel-sub: #1f252d;
+      --ink: #e8ecf0; --ink-soft: #b1bac4; --ink-faint: #7f8994;
+      --line: #2c333c; --line-strong: #3d4651;
+      --accent: #8fb3dd; --accent-soft: #233244;
+      color-scheme: dark;
     }
+  }
+  :root[data-theme="dark"] {
+    --bg: #12161b; --panel: #1a1f26; --panel-sub: #1f252d;
+    --ink: #e8ecf0; --ink-soft: #b1bac4; --ink-faint: #7f8994;
+    --line: #2c333c; --line-strong: #3d4651;
+    --accent: #8fb3dd; --accent-soft: #233244;
+    color-scheme: dark;
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-  body { margin: 0; background: var(--ground); color: var(--ink); font-family: var(--sans); line-height: 1.65; font-size: 17px; -webkit-font-smoothing: antialiased; word-break: keep-all; overflow-wrap: break-word; }
-  .wrap { max-width: 800px; margin: 0 auto; padding: 44px 24px 96px; }
-  .work, .panel, .hero { scroll-margin-top: 70px; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--font-text); font-size: 15.5px; line-height: 1.7; -webkit-font-smoothing: antialiased; word-break: keep-all; overflow-wrap: break-word; }
+  .wrap { max-width: 760px; margin: 0 auto; padding-block: 48px 88px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 28px; }
+  section, article, header, details { scroll-margin-top: 64px; }
+  .num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
 
-  .js .reveal { opacity: 0; transform: translateY(18px); transition: opacity .55s cubic-bezier(.2,.7,.3,1), transform .55s cubic-bezier(.2,.7,.3,1); }
-  .js .reveal.in { opacity: 1; transform: none; }
-  @keyframes riseIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-  @media (prefers-reduced-motion: reduce) {
-    .js .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
-    .hero *, .dash .stat { animation: none !important; }
-  }
-
-  .toc { position: fixed; top: 64px; left: max(16px, calc((100vw - 800px) / 2 - 228px)); width: 204px; max-height: calc(100vh - 128px); overflow-y: auto; }
-  .toc-label { font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-faint); font-weight: 600; margin: 0 0 12px; padding-left: 12px; }
-  .toc ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; border-left: 2px solid var(--line); }
-  .toc a { display: flex; align-items: baseline; gap: 7px; text-decoration: none; color: var(--ink-faint); font-size: 13.5px; line-height: 1.4; padding: 7px 11px; margin-left: -2px; border-left: 2px solid transparent; border-radius: 0 5px 5px 0; transition: color .15s, border-color .15s, background .15s; }
-  .toc a:hover { color: var(--ink); background: var(--hover-bg); }
-  .toc a.active { color: var(--accent); border-left-color: var(--accent); font-weight: 600; background: var(--accent-soft); }
-  .toc a:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-  .toc .no { font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--ink-faint); flex: none; font-variant-numeric: tabular-nums; }
-  .toc a.active .no { color: var(--accent); }
-  .toc .tg { font-family: var(--mono); font-size: 9.5px; font-weight: 700; letter-spacing: .04em; flex: none; }
-  .toc .tg.bug { color: var(--bug); } .toc .tg.fix { color: var(--fix); } .toc .tg.feat { color: var(--feat); } .toc .tg.chore { color: var(--chore); } .toc .tg.docs { color: var(--docs); }
-  .toc .txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  @media (max-width: 1260px) { .toc { display: none; } }
-
+  /* 목차 — 넓은 화면은 왼쪽 레일, 좁으면 위쪽 띠 */
+  .toc { position: fixed; top: 56px; left: max(16px, calc((100vw - 760px) / 2 - 232px)); width: 200px; }
+  .toc-label { font-size: 11px; letter-spacing: .14em; color: var(--ink-faint); font-weight: 700; margin: 0 0 10px; }
+  .toc ol { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--line); }
+  .toc a { display: flex; gap: 8px; padding: 5px 12px; margin-left: -1px; border-left: 2px solid transparent; color: var(--ink-faint); text-decoration: none; font-size: 13px; line-height: 1.45; }
+  .toc a:hover { color: var(--ink); }
+  .toc a.active { color: var(--accent); border-left-color: var(--accent); font-weight: 500; }
+  .toc a:focus-visible, .topnav a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .toc .no { font-family: var(--font-num); font-size: 11.5px; flex: none; }
   .topnav { display: none; }
-  @media (max-width: 1260px) {
-    .topnav { display: flex; gap: 8px; align-items: center; overflow-x: auto; position: sticky; top: 0; z-index: 20; padding: 10px 16px; background: color-mix(in srgb, var(--ground) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
-    .topnav a { flex: none; text-decoration: none; font-family: var(--mono); font-size: 12px; color: var(--ink-soft); padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); white-space: nowrap; }
-    .topnav a .n { color: var(--ink-faint); margin-right: 5px; }
-    .topnav a.active { color: #fff; background: var(--accent); border-color: var(--accent); }
-    .topnav a.active .n { color: rgba(255,255,255,.8); }
+  @media (max-width: 1240px) {
+    .toc { display: none; }
+    .topnav { display: flex; gap: 6px; overflow-x: auto; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); padding-block: 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+    .topnav a { flex: none; font-size: 12.5px; color: var(--ink-soft); text-decoration: none; border: 1px solid var(--line); border-radius: 4px; padding: 3px 9px; background: var(--panel); }
+    .topnav a.active { border-color: var(--accent); color: var(--accent); }
+    .topnav a .n { font-family: var(--font-num); color: var(--ink-faint); margin-right: 5px; }
+    body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
   }
 
-  .wnum, .pnum { font-family: var(--mono); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent); flex: none; }
-  .wnum { font-size: 14px; margin-top: 3px; }
-  .pnum { font-size: 15px; margin-right: 9px; }
+  /* 머리 — 문서 표지처럼 단정하게 */
+  .head { border-bottom: 2px solid var(--ink); padding-bottom: 18px; display: flex; flex-direction: column; gap: 10px; }
+  .eyebrow { margin: 0; font-size: 12px; letter-spacing: .12em; color: var(--ink-faint); font-weight: 700; }
+  .head h1 { margin: 0; font-size: 28px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
+  .meta { display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: 13.5px; color: var(--ink-soft); }
+  .meta .k { color: var(--ink-faint); margin-right: 6px; }
+  .lede { margin: 0; font-size: 16px; color: var(--ink); max-width: 62ch; }
 
-  /* ── 히어로 ── */
-  .hero { position: relative; overflow: hidden; border-radius: 18px; padding: 34px 34px 30px; color: var(--hero-ink); background: linear-gradient(135deg, var(--hero-from) 0%, var(--hero-to) 100%); box-shadow: var(--shadow); }
-  .hero > * { position: relative; z-index: 1; }
-  .hero-ghost { position: absolute; z-index: 0; right: 6px; top: 50%; transform: translateY(-50%); font-family: var(--mono); font-weight: 800; font-size: clamp(96px, 20vw, 190px); line-height: 0.8; color: var(--hero-ghost); letter-spacing: -0.04em; pointer-events: none; user-select: none; animation: riseIn .8s ease-out both; }
-  .hero .eyebrow { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--hero-faint); font-weight: 600; margin: 0 0 12px; animation: riseIn .5s ease-out both; }
-  .hero h1 { font-size: clamp(26px, 4.6vw, 34px); line-height: 1.16; font-weight: 800; letter-spacing: -0.025em; margin: 0 0 18px; text-wrap: balance; max-width: 18ch; animation: riseIn .5s ease-out .05s both; }
-  .hero .meta { display: flex; flex-wrap: wrap; gap: 7px 26px; font-size: 14px; color: var(--hero-faint); border-top: 1px solid var(--hero-glass-bd); padding-top: 16px; animation: riseIn .5s ease-out .1s both; }
-  .hero .meta b { color: var(--hero-ink); font-weight: 600; }
-  .hero .meta .k { opacity: 0.8; margin-right: 6px; }
-  .dash { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 22px; }
-  .stat { background: var(--hero-glass); border: 1px solid var(--hero-glass-bd); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 3px; animation: riseIn .5s ease-out both; }
-  .dash .stat:nth-child(1) { animation-delay: .14s; } .dash .stat:nth-child(2) { animation-delay: .2s; } .dash .stat:nth-child(3) { animation-delay: .26s; }
-  .stat-num { font-family: var(--mono); font-size: 30px; font-weight: 700; line-height: 1; color: var(--hero-ink); font-variant-numeric: tabular-nums; }
-  .stat-lbl { font-size: 12.5px; color: var(--hero-faint); letter-spacing: 0.02em; }
-  @media (max-width: 560px) { .dash { grid-template-columns: 1fr; } .hero { padding: 26px 22px; } }
+  /* 주요 수치 — 주제마다 「가장 큰 개선」 하나, 크게 */
+  .keyfigs { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); border: 1px solid var(--line); background: var(--panel); }
+  .kf { padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; min-width: 0; border-right: 1px solid var(--line); }
+  .kf:last-child { border-right: 0; }
+  .kf-lbl { font-size: 12.5px; color: var(--ink-soft); line-height: 1.45; min-height: 2.9em; }
+  .kf-val { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 30px; font-weight: 600; line-height: 1.1; color: var(--accent); letter-spacing: -0.02em; }
+  .kf-val .u { font-size: 14px; font-weight: 500; margin-left: 2px; }
+  .kf-from { font-family: var(--font-num); font-size: 12.5px; color: var(--ink-faint); }
+  .kf-from b { color: var(--ink-soft); font-weight: 600; }
+  @media (max-width: 560px) { .kf { border-right: 0; border-bottom: 1px solid var(--line); } .kf:last-child { border-bottom: 0; } }
 
-  /* ── 회의 한 줄 요약 ── */
-  .lede { margin-top: 18px; font-size: 16px; color: var(--ink-soft); padding: 0 4px; }
-  .lede b { color: var(--ink); font-weight: 600; }
+  /* 주제 — 평평한 흰 면, 왼쪽에 칸 이름 */
+  .topic { background: var(--panel); border: 1px solid var(--line); padding: 24px 26px; display: flex; flex-direction: column; gap: 16px; }
+  .topic-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .topic-no { font-family: var(--font-num); font-size: 14px; color: var(--accent); font-weight: 600; }
+  .topic-head h2 { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.35; flex: 1 1 auto; min-width: 0; text-wrap: balance; }
+  .status { flex: none; font-size: 12px; font-weight: 500; border: 1px solid var(--line-strong); color: var(--ink-soft); padding: 1px 9px; border-radius: 3px; }
+  .status.done { border-color: var(--accent); color: var(--accent); }
+  .topic-key { margin: 0; font-size: 14.5px; color: var(--ink-soft); }
+  .topic-key .k { font-size: 12px; font-weight: 700; color: var(--ink-faint); margin-right: 8px; }
+  .topic-key b { color: var(--accent); font-weight: 700; font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+  .rows { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+  .row { display: grid; grid-template-columns: 92px 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .row:last-child { border-bottom: 0; padding-bottom: 0; }
+  .row .label { font-size: 12.5px; font-weight: 700; color: var(--ink-faint); letter-spacing: .02em; padding-top: 2px; }
+  .row .val { min-width: 0; }
+  .row ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 4px; }
+  .row .when { font-family: var(--font-num); font-size: 12px; color: var(--ink-faint); margin-left: 8px; white-space: nowrap; }
+  .row.next .label { color: var(--accent); }
+  @media (max-width: 560px) { .row { grid-template-columns: 1fr; gap: 6px; } .topic { padding: 20px 18px; } }
 
-  /* ── 중심 주제 카드 (2~3개) ── */
-  .cards { margin-top: 22px; display: flex; flex-direction: column; gap: 18px; }
-  .work { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 24px 26px; box-shadow: var(--card-shadow); transition: transform .2s cubic-bezier(.2,.7,.3,1), box-shadow .2s, border-color .2s; }
-  .work:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: var(--accent-border); }
-  @media (prefers-reduced-motion: reduce) { .work:hover { transform: none; } }
-  .work-head { display: flex; align-items: flex-start; gap: 13px; margin-bottom: 16px; }
-  .tag { flex: none; font-family: var(--mono); font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em; padding: 4px 9px; border-radius: 6px; margin-top: 3px; }
-  .tag.bug { color: var(--bug); background: var(--bug-bg); } .tag.fix { color: var(--fix); background: var(--fix-bg); } .tag.feat { color: var(--feat); background: var(--feat-bg); } .tag.chore { color: var(--chore); background: var(--chore-bg); } .tag.docs { color: var(--docs); background: var(--docs-bg); }
-  .work-head h3 { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.32; letter-spacing: -0.01em; text-wrap: balance; }
-  /* 진행 상태 배지 — "이정도 진행됨" 한눈에 (완료/진행중/예정) */
-  .status { flex: none; align-self: center; margin-left: auto; font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.03em; border-radius: 999px; padding: 4px 11px; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
-  .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-  .status.done { color: var(--good); background: var(--feat-bg); border: 1px solid var(--feat-bd); }
-  .status.wip  { color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent-border); }
-  .status.todo { color: var(--ink-faint); background: var(--cause-bg); border: 1px solid var(--line); }
-  /* 주제 한 줄 — 왜 이 주제인가(제목 아래) */
-  .topic-key { margin: -6px 0 16px; font-size: 15.5px; color: var(--ink-soft); }
-  .topic-key b { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
-  .topic-key .k { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--accent); margin-right: 8px; }
-  .rows { display: flex; flex-direction: column; gap: 11px; }
-  .row { display: flex; flex-direction: column; gap: 5px; border-radius: 9px; padding: 13px 15px; }
-  .row .label { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
-  .row .val { font-size: 16px; }
-  .row .val b { font-weight: 600; }
-  .row .val ul { margin: 0; padding-left: 1.15em; display: flex; flex-direction: column; gap: 5px; }
-  .row .val li { line-height: 1.5; }
-  .row.cause { background: var(--cause-bg); border: 1px solid var(--cause-bd); }
-  .row.cause .label { color: var(--ink-faint); }
-  .row.cause .val { color: var(--ink-soft); }
-  .row.cause .val b { color: var(--ink); }
-  .row.result { background: var(--accent-soft); border: 1px solid var(--accent-border); }
-  .row.result .label { color: var(--accent); }
-  .row.result .label .arrow { font-size: 13px; }
-  .row.result .val { color: var(--result-ink); font-size: 16.5px; }
-  .row.result .val b { color: var(--result-ink-strong); }
-  /* 한 일 — 여러 날·PR 을 묶은 서술(중립 패널, 문제와 다음 사이) */
-  .row.did { background: var(--panel); border: 1px solid var(--line); }
-  .row.did .label { color: var(--ink-soft); }
-  .row.did .val { color: var(--ink); }
-  .row.did .when { font-family: var(--mono); font-size: 12.5px; color: var(--ink-faint); margin-left: 6px; white-space: nowrap; }
+  /* 전후 수치 표 */
+  .mt-wrap { overflow-x: auto; }
+  table.metrics { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.metrics th { text-align: left; font-size: 12px; font-weight: 700; color: var(--ink-faint); padding: 0 10px 8px 0; border-bottom: 1px solid var(--line-strong); white-space: nowrap; }
+  table.metrics td { padding: 9px 10px 9px 0; border-bottom: 1px solid var(--line); vertical-align: baseline; }
+  table.metrics tr:last-child td { border-bottom: 0; }
+  table.metrics th.n, table.metrics td.n { text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  table.metrics td.before { color: var(--ink-faint); }
+  table.metrics td.after { color: var(--ink); font-weight: 600; font-size: 15.5px; }
+  table.metrics td.delta { color: var(--accent); font-weight: 600; }
+  .metric-note { margin: 8px 0 0; font-size: 12.5px; color: var(--ink-faint); }
 
-  /* 전후 수치 — 지표 하나 = 한 줄(이전 → 이후 + 변화) */
-  .metrics { display: flex; flex-direction: column; gap: 8px; }
-  .metric { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: baseline; padding: 10px 13px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); }
-  .metric .m-lbl { font-size: 14.5px; color: var(--ink-soft); }
-  .metric .m-delta { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent-border); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
-  .metric .m-val { grid-column: 1 / -1; font-family: var(--mono); font-size: 16px; font-variant-numeric: tabular-nums; }
-  .metric .m-before { color: var(--bug); }
-  .metric .m-arrow { color: var(--ink-faint); margin: 0 7px; }
-  .metric .m-after { color: var(--accent); font-weight: 700; }
-  .metric-note { margin: 2px 2px 0; font-size: 13px; color: var(--ink-faint); }
-
-  /* ── 데모뷰 (캡처/GIF data-URI 또는 인라인 SVG 스키매틱) ── */
-  .demo { margin-top: 16px; border: 1px solid var(--line); border-radius: 11px; overflow: hidden; background: var(--cause-bg); }
-  .demo-bar { display: flex; align-items: center; gap: 9px; padding: 9px 13px; background: var(--panel); border-bottom: 1px solid var(--line); }
-  .demo-bar .dots { display: inline-flex; gap: 5px; }
-  .demo-bar .dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); display: block; }
-  .demo-bar .demo-label { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-faint); font-weight: 600; }
-  .demo-stage { padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 150px; }
-  .demo-stage svg { max-width: 100%; height: auto; }
-  .demo-stage img { max-width: 100%; height: auto; border-radius: 6px; display: block; }
-  .demo.placeholder .demo-stage { color: var(--ink-faint); font-family: var(--mono); font-size: 13px; letter-spacing: 0.04em; }
-  .demo-cap { padding: 0 14px 13px; font-size: 13px; color: var(--ink-faint); }
-  /* SVG 스키매틱 공용 토큰 클래스(인라인 SVG 에서 class 로 참조) */
-  .d-block { fill: var(--panel); stroke: var(--accent-border); stroke-width: 1.5; }
+  /* 데모뷰(선택) */
+  .demo { border: 1px solid var(--line); background: var(--panel-sub); }
+  .demo-stage { padding: 18px; display: flex; justify-content: center; }
+  .demo-stage svg, .demo-stage img { max-width: 100%; height: auto; display: block; }
+  .demo-cap { padding: 0 14px 12px; font-size: 12.5px; color: var(--ink-faint); }
+  .d-block { fill: var(--panel); stroke: var(--line-strong); stroke-width: 1.5; }
   .d-port { fill: var(--accent); }
   .d-edge { stroke: var(--accent); stroke-width: 2; fill: none; }
-  .d-edge-2 { stroke: var(--fix); stroke-width: 2; fill: none; }
-  .d-sel { fill: color-mix(in srgb, var(--accent) 12%, transparent); stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 5 4; }
-  .d-txt { fill: var(--ink-soft); font-family: var(--mono); font-size: 12px; }
-  .d-txt-s { fill: var(--ink-faint); font-family: var(--mono); font-size: 10.5px; }
-  .d-pill { fill: var(--accent-soft); stroke: var(--accent-border); stroke-width: 1; }
-  .d-pill-2 { fill: var(--fix-bg); stroke: var(--fix-bd); stroke-width: 1; }
+  .d-txt { fill: var(--ink-soft); font-family: var(--font-num); font-size: 12px; }
 
-  .section-break { display: flex; align-items: center; gap: 14px; margin: 38px 0 4px; }
-  .section-break::before, .section-break::after { content: ""; flex: 1; height: 1px; background: var(--line); }
-  .section-break span { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-faint); font-weight: 600; }
-
-  .panel { margin-top: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 26px 28px; box-shadow: var(--card-shadow); }
-  .panel h2 { font-size: 18px; font-weight: 700; margin: 0 0 18px; letter-spacing: -0.01em; display: flex; align-items: baseline; }
-  .checklist { display: flex; flex-direction: column; gap: 10px; }
-  .item { display: flex; align-items: baseline; gap: 11px; font-size: 15.5px; color: var(--ink-soft); }
-  .box { flex: none; width: 17px; height: 17px; border-radius: 4px; font-family: var(--mono); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; align-self: center; line-height: 1; background: var(--cause-bg); color: var(--ink-faint); border: 1px solid var(--line); }
-  .item b { color: var(--ink); font-weight: 600; }
-
-  /* ── 일자별 타임라인 (세로 레일 + 점) ── */
-  .timeline .checks { position: relative; display: flex; flex-direction: column; gap: 12px; padding-left: 24px; }
-  .timeline .checks::before { content: ""; position: absolute; left: 6px; top: 6px; bottom: 6px; width: 2px; background: var(--line); border-radius: 2px; }
-  .check { position: relative; display: flex; align-items: baseline; gap: 10px; font-size: 15.5px; color: var(--ink-soft); }
-  .timeline .check::before { content: ""; position: absolute; left: -24px; top: 0.55em; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); border: 2px solid var(--panel); box-shadow: 0 0 0 1px var(--accent-border); }
-  .timeline .check.empty::before { background: var(--line); box-shadow: none; }
-  .check .mark { flex: none; min-width: 42px; color: var(--accent); font-weight: 700; font-family: var(--mono); font-variant-numeric: tabular-nums; }
-  .check.empty .mark { color: var(--ink-faint); }
-  .check b { color: var(--ink); font-weight: 600; }
-  .check a.files { font-family: var(--mono); font-size: 13px; color: var(--ink-faint); text-decoration: none; }
-  .check a.files:hover { color: var(--accent); }
-  .check.empty span { color: var(--ink-faint); }
-  /* 그 밖의 작업 — 주제에 안 든 작업 한 줄씩 */
-  .others .item .when { font-family: var(--mono); font-size: 12.5px; color: var(--ink-faint); flex: none; min-width: 46px; }
-  .others .item a { color: var(--ink-faint); font-family: var(--mono); font-size: 12.5px; text-decoration: none; }
-  .others .item a:hover { color: var(--accent); }
-  /* 접히는 패널(타임라인) — summary 가 제목 */
+  /* 기록 — 그 밖의 작업 · 타임라인 */
+  .panel { background: var(--panel); border: 1px solid var(--line); padding: 20px 26px; }
+  .panel h2 { margin: 0; font-size: 16px; font-weight: 700; display: flex; gap: 10px; align-items: baseline; }
+  .panel h2 .pnum { font-family: var(--font-num); font-size: 13px; color: var(--accent); font-weight: 600; }
+  .list { margin: 14px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+  .list li { display: grid; grid-template-columns: 56px 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+  .list li:last-child { border-bottom: 0; padding-bottom: 0; }
+  .list .when { font-family: var(--font-num); font-size: 12.5px; color: var(--ink-faint); padding-top: 2px; }
+  .list .empty { color: var(--ink-faint); }
+  .list a { color: var(--accent); text-decoration: none; font-size: 13px; margin-left: 6px; }
+  .list a:hover { text-decoration: underline; }
   details.panel > summary { list-style: none; cursor: pointer; }
   details.panel > summary::-webkit-details-marker { display: none; }
-  details.panel > summary h2 { margin: 0; }
-  details.panel > summary h2::after { content: "펼치기 ▾"; margin-left: auto; font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--ink-faint); }
-  details.panel[open] > summary h2::after { content: "접기 ▴"; }
-  details.panel[open] > summary { margin-bottom: 18px; }
-  .note { font-size: 13.5px; color: var(--ink-faint); margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--line); }
-  footer { margin-top: 40px; font-size: 13px; color: var(--ink-faint); font-family: var(--mono); text-align: center; }
+  details.panel > summary h2::after { content: "펼치기"; margin-left: auto; font-size: 12px; font-weight: 500; color: var(--ink-faint); }
+  details.panel[open] > summary h2::after { content: "접기"; }
+  footer { font-size: 12px; color: var(--ink-faint); text-align: center; font-family: var(--font-num); }
 
   @media print {
     .toc, .topnav { display: none !important; }
-    html { scroll-behavior: auto; }
-    body { background: #fff; color: #000; font-size: 11.5pt; }
-    .wrap { max-width: none; padding: 0; }
-    .js .reveal { opacity: 1 !important; transform: none !important; }
-    .hero { background: #fff !important; color: #000 !important; box-shadow: none; border: 1px solid #c9c9c9; }
-    .hero .eyebrow, .hero h1, .hero .meta, .hero .meta b, .stat-num, .stat-lbl { color: #000 !important; }
-    .hero-ghost { display: none !important; }
-    .stat { background: #fff !important; border: 1px solid #c9c9c9 !important; }
-    .work, .panel { page-break-inside: avoid; box-shadow: none; border: 1px solid #c9c9c9; }
-    /* 접힌 타임라인도 PDF 에는 펼쳐 싣는다(아래 beforeprint 스크립트와 두 겹) */
+    body { background: #fff; color: #000; font-size: 10.5pt; }
+    .wrap { max-width: none; padding: 0; gap: 18px; }
+    .topic, .panel, .keyfigs { break-inside: avoid; }
     details.panel::details-content { content-visibility: visible; display: block; }
     details.panel > summary h2::after { content: none; }
     a { color: inherit; text-decoration: none; }
   }
 </style>
 
-<!-- 목차: 중심 주제 2~3개 + 그 밖의 작업 + 타임라인(+ 다음 단계 — 옵트인). 번호는 본문과 1:1. 3번째 주제(w3)는 선택.
+<!-- 목차: 주요 수치 + 중심 주제 2~3개 + 그 밖의 작업 + 타임라인(+ 다음 단계 — 옵트인). 번호는 본문과 1:1. 3번째 주제(w3)는 선택.
      주제 K개 → 그 밖의 작업 {{NO}} = K+1 · 타임라인 {{NT}} = K+2 · 다음 단계 {{NN}} = K+3. -->
 <nav class="toc" aria-label="목차">
   <p class="toc-label">목차</p>
   <ol>
-    <li><a href="#w1"><span class="no">01</span><span class="tg feat">{{TAG}}</span><span class="txt">{{주제 1}}</span></a></li>
-    <li><a href="#w2"><span class="no">02</span><span class="tg fix">{{TAG}}</span><span class="txt">{{주제 2}}</span></a></li>
-    <!-- 선택: 3번째 주제. 안 쓰면 이 줄 삭제 + 이후 번호를 하나씩 당긴다. -->
-    <li><a href="#w3"><span class="no">03</span><span class="tg feat">{{TAG}}</span><span class="txt">{{주제 3}}</span></a></li>
-    <li><a href="#others"><span class="no">{{NO}}</span><span class="txt">그 밖의 작업</span></a></li>
-    <li><a href="#timeline"><span class="no">{{NT}}</span><span class="txt">일자별 타임라인</span></a></li>
-    <!-- 다음 단계 · 논의 = 기본 미표시. 사용자가 지시할 때만 아래 줄·섹션 포함(번호 {{NN}}). -->
-    <li><a href="#next"><span class="no">{{NN}}</span><span class="txt">다음 단계 · 논의</span></a></li>
+    <li><a href="#keyfigs"><span class="no">—</span><span>주요 수치</span></a></li>
+    <li><a href="#w1"><span class="no">01</span><span>{{주제 1}}</span></a></li>
+    <li><a href="#w2"><span class="no">02</span><span>{{주제 2}}</span></a></li>
+    <li><a href="#w3"><span class="no">03</span><span>{{주제 3}}</span></a></li><!-- 선택 -->
+    <li><a href="#others"><span class="no">{{NO}}</span><span>그 밖의 작업</span></a></li>
+    <li><a href="#timeline"><span class="no">{{NT}}</span><span>일자별 타임라인</span></a></li>
+    <li><a href="#next"><span class="no">{{NN}}</span><span>다음 단계 · 논의</span></a></li><!-- 옵트인 -->
   </ol>
 </nav>
 
 <nav class="topnav" aria-label="목차">
+  <a href="#keyfigs">주요 수치</a>
   <a href="#w1"><span class="n">01</span>{{주제 1}}</a>
   <a href="#w2"><span class="n">02</span>{{주제 2}}</a>
-  <a href="#w3"><span class="n">03</span>{{주제 3}}</a><!-- 선택(w3) -->
+  <a href="#w3"><span class="n">03</span>{{주제 3}}</a><!-- 선택 -->
   <a href="#others"><span class="n">{{NO}}</span>그 밖의 작업</a>
   <a href="#timeline"><span class="n">{{NT}}</span>타임라인</a>
-  <a href="#next"><span class="n">{{NN}}</span>다음 단계</a><!-- 기본 미표시(사용자 지시 시에만) -->
+  <a href="#next"><span class="n">{{NN}}</span>다음 단계</a><!-- 옵트인 -->
 </nav>
 
 <div class="wrap">
-  <header class="hero">
-    <span class="hero-ghost" aria-hidden="true">{{GHOST}}</span>
+  <header class="head">
     <p class="eyebrow">주간 정기회의 · {{PROJECT}}</p>
     <h1>{{MONTH}}월 {{WEEKNUM}}주차 주간 정기회의 보고서</h1>
     <div class="meta">
-      <span><span class="k">회의일</span><b>{{MEETING_DATE}} (수)</b></span>
-      <span><span class="k">보고 기간</span><b>{{START}} (수) ~ {{END}} (화)</b></span>
-      <span><span class="k">작성자</span><b>{{AUTHOR}}</b></span>
-    </div>
-    <div class="dash">
-      <div class="stat"><span class="stat-num">{{n}}</span><span class="stat-lbl">중심 주제</span></div>
-      <div class="stat"><span class="stat-num">{{n}}</span><span class="stat-lbl">완료</span></div>
-      <div class="stat"><span class="stat-num">{{n}}</span><span class="stat-lbl">진행 중</span></div>
+      <span><span class="k">회의일</span>{{MEETING_DATE}} (수)</span>
+      <span><span class="k">보고 기간</span>{{START}} (수) ~ {{END}} (화)</span>
+      <span><span class="k">작성자</span>{{AUTHOR}}</span>
+      <span><span class="k">주제</span>{{n}}건 · 완료 {{n}} · 진행 중 {{n}}</span>
     </div>
   </header>
 
-  <!-- 이번 주 요지(필수): 중심 주제를 아우르는 한 문장. 날짜·작업을 나열하지 않는다. -->
+  <!-- 이번 주 요지(필수): 중심 주제를 아우르는 한 문장. -->
   <p class="lede">{{이번 주 요지 — 중심 주제를 한 문장으로}}</p>
 
-  <!-- 중심 주제 2~3개(기본 2; 별도 축이면 w3). 일일 보고서를 날짜순으로 옮기지 않는다 — 여러 날·여러 PR 을 한 주제로 묶어
-       「문제 → 한 일 → 전후 수치 → 남은 것·다음」 이야기로. 항목당 발표 ~1.5분.
-       상태 배지만 둔다(진행률 % 없음): done(완료) | wip(진행중) | todo(예정). -->
-  <div class="cards">
-    <article class="work reveal" id="w1">
-      <div class="work-head">
-        <span class="wnum">01</span><span class="tag feat">{{TAG}}</span>
-        <h3>{{중심 기능·로직 + 한 일 — 예: 모델 저장소 전체 최적화}}</h3>
-        <span class="status done">{{완료}}</span><!-- class: done(완료)|wip(진행중)|todo(예정) -->
-      </div>
-      <p class="topic-key"><span class="k">가장 큰 개선</span>{{지표 <b>이전 → 이후</b> 또는 가장 큰 작업 한 줄}}</p>
-      <div class="rows">
-        <div class="row cause"><span class="label">문제</span><div class="val"><ul><li>{{누가 무엇에 불편했나 — 이전 증상}}</li><li>{{원인 한 줄}}</li></ul></div></div>
-        <div class="row did"><span class="label">한 일</span><div class="val"><ul><li>{{한 일 1}}<span class="when">{{MM/DD}}</span></li><li>{{한 일 2}}<span class="when">{{MM/DD}}</span></li></ul></div></div>
-        <div class="row did"><span class="label">전후 수치</span><div class="val">
-          <div class="metrics">
-            <div class="metric"><span class="m-lbl">{{지표 — 사용자 관점 이름}}</span><span class="m-delta">{{−NN%}}</span><span class="m-val"><span class="m-before">{{이전}}</span><span class="m-arrow">→</span><span class="m-after">{{이후}}</span></span></div>
-          </div>
-          <p class="metric-note">{{측정 조건 — 규모·환경·못 잰 것}}</p>
-        </div></div>
-        <div class="row result"><span class="label"><span class="arrow">→</span> 남은 것 · 다음</span><div class="val"><ul><li>{{남은 것 또는 다음 할 것}}</li></ul></div></div>
-      </div>
-      <!-- 데모뷰(선택): ①<img src="data:image/gif;base64,…"> ②인라인 SVG ③없으면 블록째 삭제(주제형에서는 필수 아님) -->
-      <div class="demo">
-        <div class="demo-bar"><span class="dots"><i></i><i></i><i></i></span><span class="demo-label">데모뷰</span></div>
-        <div class="demo-stage">
-          <svg viewBox="0 0 440 150" width="440" role="img" aria-label="{{데모 설명}}">
-            <rect class="d-block" x="40" y="48" width="120" height="54" rx="9"/>
-            <rect class="d-block" x="280" y="48" width="120" height="54" rx="9"/>
-            <rect class="d-port" x="156" y="68" width="9" height="14" rx="2"/>
-            <rect class="d-port" x="275" y="68" width="9" height="14" rx="2"/>
-            <line class="d-edge" x1="165" y1="75" x2="275" y2="75"/>
-            <text class="d-txt" x="100" y="79" text-anchor="middle">Block A</text>
-            <text class="d-txt" x="340" y="79" text-anchor="middle">Block B</text>
-          </svg>
-        </div>
-        <div class="demo-cap">{{데모 캡션 — 무엇을 보여주는지 한 줄}}</div>
-      </div>
-    </article>
-
-    <article class="work reveal" id="w2">
-      <div class="work-head">
-        <span class="wnum">02</span><span class="tag fix">{{TAG}}</span>
-        <h3>{{중심 기능·로직 + 한 일}}</h3>
-        <span class="status wip">{{진행중}}</span>
-      </div>
-      <p class="topic-key"><span class="k">가장 큰 개선</span>{{지표 <b>이전 → 이후</b> 또는 가장 큰 작업 한 줄}}</p>
-      <div class="rows">
-        <div class="row cause"><span class="label">문제</span><div class="val"><ul><li>{{이전 증상}}</li></ul></div></div>
-        <div class="row did"><span class="label">한 일</span><div class="val"><ul><li>{{한 일}}<span class="when">{{MM/DD}}</span></li></ul></div></div>
-        <!-- 수치가 없는 주제면 「전후 수치」 행을 통째로 삭제한다(지어내지 않는다) -->
-        <div class="row result"><span class="label"><span class="arrow">→</span> 남은 것 · 다음</span><div class="val"><ul><li>{{남은 것 또는 다음 할 것}}</li></ul></div></div>
-      </div>
-    </article>
-
-    <!-- 선택: 3번째 주제. 2개면 이 article 통째 삭제 + 목차·점프바 줄 삭제 + 번호 당기기. -->
-    <article class="work reveal" id="w3">
-      <div class="work-head">
-        <span class="wnum">03</span><span class="tag feat">{{TAG}}</span>
-        <h3>{{중심 기능·로직 + 한 일}}</h3>
-        <span class="status wip">{{진행중}}</span>
-      </div>
-      <p class="topic-key"><span class="k">가장 큰 개선</span>{{지표 <b>이전 → 이후</b> 또는 가장 큰 작업 한 줄}}</p>
-      <div class="rows">
-        <div class="row cause"><span class="label">문제</span><div class="val"><ul><li>{{이전 증상}}</li></ul></div></div>
-        <div class="row did"><span class="label">한 일</span><div class="val"><ul><li>{{한 일}}<span class="when">{{MM/DD}}</span></li></ul></div></div>
-        <div class="row result"><span class="label"><span class="arrow">→</span> 남은 것 · 다음</span><div class="val"><ul><li>{{남은 것 또는 다음 할 것}}</li></ul></div></div>
-      </div>
-    </article>
-  </div>
-
-  <div class="section-break"><span>기록</span></div>
-
-  <!-- 그 밖의 작업(필수): 중심 주제에 안 든 그 주의 작업(PR) 한 줄씩. 빠뜨리지 않되 주제를 흐리지 않는다.
-       한 줄 = 날짜 + 결과형 한 문장 + 그날 일일 보고서 링크. 없으면 「없음」 한 줄. -->
-  <section class="panel others reveal" id="others">
-    <h2><span class="pnum">{{NO}}</span>그 밖의 작업</h2>
-    <div class="checklist">
-      <div class="item"><span class="when">{{MM/DD}}</span><span>{{결과형 한 문장}} <a href="{{일일 보고서 URL}}">↗</a></span></div>
-      <div class="item"><span class="when">{{MM/DD}}</span><span>{{결과형 한 문장}} <a href="{{일일 보고서 URL}}">↗</a></span></div>
+  <!-- 주요 수치(필수, 수치 있는 주제만): 주제마다 「가장 큰 개선」 하나. 이후 값을 크게, 이전 값과 변화는 아래 작게. 수치 없는 주제는 칸을 만들지 않는다. -->
+  <section class="keyfigs" id="keyfigs" aria-label="주요 수치">
+    <div class="kf">
+      <span class="kf-lbl">{{01 · 지표 — 사용자 관점 이름}}</span>
+      <span class="kf-val">{{이후}}<span class="u">{{단위}}</span></span>
+      <span class="kf-from">이전 <b>{{이전}}</b> · {{−NN%}}</span>
     </div>
   </section>
 
-  <!-- 일자별 타임라인(접힘 — 보조): 보고 기간(회의일 −7 ~ −1)의 요일별 한 줄 + 그날 일일 보고서로 점프.
-       링크(필수): 각 일자의 ↗ 일일 보고서 URL 은 ~/.claude/chan-reports/artifact-urls.md 에서 조회해 자동으로 단다.
-       표시 규칙: 평일은 작업 없어도 .check.empty, 토·일은 일일 보고서가 있을 때만 행 표시. PDF 에는 펼쳐 싣는다. -->
-  <details class="panel timeline reveal" id="timeline">
-    <summary><h2><span class="pnum">{{NT}}</span>일자별 타임라인</h2></summary>
-    <div class="checks">
-      <div class="check"><span class="mark">{{MM/DD}}</span><span><b>{{요일}}</b> {{그날 한 일 한 줄}} <a class="files" href="{{일일 보고서 URL}}">↗ 일일 보고서</a></span></div>
-      <div class="check empty"><span class="mark">{{MM/DD}}</span><span><b>{{평일}}</b> 작업 없음</span></div>
+  <!-- 중심 주제 2~3개. 제목 = 「중심 기능·로직 + 한 일」 명사구. 상태: 완료(.done) | 진행중 | 예정. -->
+  <article class="topic" id="w1">
+    <div class="topic-head">
+      <span class="topic-no">01</span>
+      <h2>{{중심 기능·로직 + 한 일 — 예: 모델 저장소 전체 최적화}}</h2>
+      <span class="status">{{진행중}}</span>
     </div>
+    <p class="topic-key"><span class="k">가장 큰 개선</span>{{지표 <b>이전 → 이후</b> 또는 가장 큰 작업 한 줄}}</p>
+    <div class="rows">
+      <div class="row"><span class="label">문제</span><div class="val"><ul><li>{{누가 무엇에 불편했나 — 이전 증상}}</li><li>{{원인 한 줄}}</li></ul></div></div>
+      <div class="row"><span class="label">한 일</span><div class="val"><ul><li>{{한 일}}<span class="when">{{MM/DD}}</span></li></ul></div></div>
+      <!-- 수치 없는 주제면 이 행 통째 삭제 -->
+      <div class="row"><span class="label">전후 수치</span><div class="val">
+        <div class="mt-wrap"><table class="metrics">
+          <thead><tr><th>지표</th><th class="n">이전</th><th class="n">이후</th><th class="n">변화</th></tr></thead>
+          <tbody>
+            <tr><td>{{지표}}</td><td class="n before">{{이전}}</td><td class="n after">{{이후}}</td><td class="n delta">{{−NN%}}</td></tr>
+          </tbody>
+        </table></div>
+        <p class="metric-note">{{측정 조건 — 규모·환경·못 잰 것}}</p>
+      </div></div>
+      <div class="row next"><span class="label">남은 것·다음</span><div class="val"><ul><li>{{남은 것 또는 다음 할 것}}</li></ul></div></div>
+    </div>
+  </article>
+
+  <article class="topic" id="w2">
+    <div class="topic-head">
+      <span class="topic-no">02</span>
+      <h2>{{중심 기능·로직 + 한 일}}</h2>
+      <span class="status">{{진행중}}</span>
+    </div>
+    <p class="topic-key"><span class="k">가장 큰 개선</span>{{가장 큰 개선 한 줄}}</p>
+    <div class="rows">
+      <div class="row"><span class="label">문제</span><div class="val"><ul><li>{{이전 증상}}</li></ul></div></div>
+      <div class="row"><span class="label">한 일</span><div class="val"><ul><li>{{한 일}}<span class="when">{{MM/DD}}</span></li></ul></div></div>
+      <div class="row next"><span class="label">남은 것·다음</span><div class="val"><ul><li>{{남은 것 또는 다음 할 것}}</li></ul></div></div>
+    </div>
+  </article>
+
+  <!-- 선택: 3번째 주제. 2개면 통째 삭제 + 목차·점프바 줄 삭제 + 번호 당기기. -->
+  <article class="topic" id="w3">
+    <div class="topic-head">
+      <span class="topic-no">03</span>
+      <h2>{{중심 기능·로직 + 한 일}}</h2>
+      <span class="status">{{진행중}}</span>
+    </div>
+    <p class="topic-key"><span class="k">가장 큰 개선</span>{{가장 큰 개선 한 줄}}</p>
+    <div class="rows">
+      <div class="row"><span class="label">문제</span><div class="val"><ul><li>{{이전 증상}}</li></ul></div></div>
+      <div class="row"><span class="label">한 일</span><div class="val"><ul><li>{{한 일}}<span class="when">{{MM/DD}}</span></li></ul></div></div>
+      <div class="row next"><span class="label">남은 것·다음</span><div class="val"><ul><li>{{남은 것 또는 다음 할 것}}</li></ul></div></div>
+    </div>
+  </article>
+
+  <!-- 그 밖의 작업(필수): 주제에 안 든 작업 한 줄씩 — 날짜 + 결과형 한 문장 + 일일 보고서 링크. 없으면 「없음」 한 줄. -->
+  <section class="panel" id="others">
+    <h2><span class="pnum">{{NO}}</span>그 밖의 작업</h2>
+    <ul class="list">
+      <li><span class="when">{{MM/DD}}</span><span>{{결과형 한 문장}}<a href="{{일일 보고서 URL}}">일일 보고서</a></span></li>
+    </ul>
+  </section>
+
+  <!-- 일자별 타임라인(접힘): 요일별 한 줄 + 일일 보고서 링크(artifact-urls.md 에서 조회). 평일 빈 날은 「작업 없음」, 토·일은 보고서 있을 때만. PDF 에는 펼침. -->
+  <details class="panel" id="timeline">
+    <summary><h2><span class="pnum">{{NT}}</span>일자별 타임라인</h2></summary>
+    <ul class="list">
+      <li><span class="when">{{MM/DD}} {{요일}}</span><span>{{그날 한 일 한 줄}}<a href="{{일일 보고서 URL}}">일일 보고서</a></span></li>
+      <li><span class="when">{{MM/DD}} {{요일}}</span><span class="empty">작업 없음</span></li>
+    </ul>
   </details>
 
-  <!-- 다음 단계 · 논의 = 기본 미표시(OPT-IN). 사용자가 명시적으로 지시할 때만 포함. 포함 시 번호 {{NN}} = 주제수+3. -->
-  <section class="panel reveal" id="next">
+  <!-- 다음 단계 · 논의 = 기본 미표시(OPT-IN). 사용자가 지시할 때만 포함. -->
+  <section class="panel" id="next">
     <h2><span class="pnum">{{NN}}</span>다음 단계 · 논의</h2>
-    <div class="checklist">
-      <div class="item"><span class="box">□</span><span><b>{{다음 단계/논의 1}}</b> — {{메모}}</span></div>
-    </div>
-    <p class="note">{{이월·블로커·외부 대기 — 없으면 줄 삭제}}</p>
+    <ul class="list">
+      <li><span class="when">□</span><span>{{다음 단계/논의}} — {{메모}}</span></li>
+    </ul>
   </section>
 
-  <footer>{{ORG}} · {{YEAR}} · 주간 정기회의 보고서 템플릿 v3.1.0</footer>
+  <footer>{{ORG}} · {{YEAR}} · 주간 정기회의 보고서 템플릿 v3.2.0</footer>
 </div>
 
 <script>
-  document.documentElement.classList.add('js');
   // 인쇄(PDF 변환) 때 접힌 패널을 펼친다 — CSS(::details-content)를 못 따르는 브라우저용 두 번째 겹.
   window.addEventListener('beforeprint', function () {
     Array.prototype.forEach.call(document.querySelectorAll('details.panel'), function (d) { d.open = true; });
   });
+  // 목차 클릭 → scrollIntoView. 아티팩트는 샌드박스라 네이티브 `#해시` 이동이 막힌다(daily-report 와 같은 처리).
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a) return;
+    var el = document.getElementById(a.getAttribute('href').slice(1));
+    if (!el) return;
+    e.preventDefault();
+    if (el.tagName === 'DETAILS') el.open = true;
+    try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) { el.scrollIntoView(); }
+  });
+  // 목차 현재 위치 표시 — 앵커선(80px)보다 위에서 시작한 마지막 절.
   (function () {
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var links = Array.prototype.slice.call(document.querySelectorAll('.toc a, .topnav a'));
-    if (links.length && 'IntersectionObserver' in window) {
-      var byId = {};
-      links.forEach(function (a) { var id = a.getAttribute('href').slice(1); (byId[id] = byId[id] || []).push(a); });
-      var io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) {
-          if (e.isIntersecting) {
-            links.forEach(function (l) { l.classList.remove('active'); });
-            (byId[e.target.id] || []).forEach(function (l) { l.classList.add('active'); });
-          }
-        });
-      }, { rootMargin: '-18% 0px -72% 0px', threshold: 0 });
-      Object.keys(byId).forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
+    var byId = {};
+    links.forEach(function (a) { var id = a.getAttribute('href').slice(1); (byId[id] = byId[id] || []).push(a); });
+    var ids = Object.keys(byId).filter(function (id) { return document.getElementById(id); });
+    if (!ids.length) return;
+    function sync() {
+      var pick = ids[0];
+      var doc = document.documentElement;
+      if (window.innerHeight + window.pageYOffset >= doc.scrollHeight - 2) pick = ids[ids.length - 1];
+      else for (var i = 0; i < ids.length; i++) { if (document.getElementById(ids[i]).getBoundingClientRect().top <= 80) pick = ids[i]; }
+      links.forEach(function (l) { l.classList.toggle('active', (byId[pick] || []).indexOf(l) >= 0); });
     }
-    var reveals = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
-    if (reduce || !('IntersectionObserver' in window)) {
-      reveals.forEach(function (el) { el.classList.add('in'); });
-    } else {
-      var ro = new IntersectionObserver(function (entries, obs) {
-        entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); obs.unobserve(e.target); } });
-      }, { rootMargin: '0px 0px -10% 0px', threshold: 0.08 });
-      reveals.forEach(function (el) { ro.observe(el); });
-    }
+    window.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync, { passive: true });
+    sync();
   })();
 </script>
