@@ -1,6 +1,6 @@
 <!--
   주간 정기회의 보고서 프레임 (재사용 골격) — weekly-report 스킬의 산출 골격. 작성 규칙은 SKILL.md.
-  프레임 버전: v3.6.0  (변경 시 SKILL.md §버전 관리대로 bump + 세 곳 동기화 · 이력은 CHANGELOG.md)
+  프레임 버전: v3.7.0  (변경 시 SKILL.md §버전 관리대로 bump + 세 곳 동기화 · 이력은 CHANGELOG.md)
   성격: 정기회의 5분 발표용. 일일 보고서를 날짜순으로 취합하지 않는다 — 그 주의 **중심 주제 2~3개**를 골라
         주제마다 「문제 → 한 일 → 전후 수치 → 남은 것·다음」 으로 설명한다. 주제에 안 든 작업은 「그 밖의 작업」 한 줄씩.
   디자인(v3.2.0): 포멀·단정. 색은 남색 하나만 아껴 쓰고, 카드는 평평한 흰 면 + 가는 선. 수치는 맨 위 「주요 수치」 띠와
@@ -88,6 +88,7 @@
   .kf { padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; min-width: 0; border-right: 1px solid var(--line); }
   .kf:last-child { border-right: 0; }
   .kf-lbl { font-size: 12.5px; color: var(--ink-soft); line-height: 1.45; min-height: 2.9em; }
+  .tag-pkg { display: inline-block; font-size: 11px; line-height: 1.5; font-weight: 500; color: var(--ink-soft); border: 1px solid var(--line-strong); border-radius: 3px; padding: 0 6px; margin-right: 6px; white-space: nowrap; vertical-align: 1px; }
   .kf-val { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 30px; font-weight: 600; line-height: 1.1; color: var(--accent); letter-spacing: -0.02em; }
   .kf-val .u { font-size: 14px; font-weight: 500; margin-left: 2px; }
   .kf-val .hl { padding: 0 3px; }
@@ -216,7 +217,7 @@
   <!-- 주요 수치(필수, 수치 있는 주제만): 주제마다 「가장 큰 개선」 하나. 이후 값을 크게, 이전 값과 변화는 아래 작게. 수치 없는 주제는 칸을 만들지 않는다. -->
   <section class="keyfigs" id="keyfigs" aria-label="주요 수치">
     <div class="kf">
-      <span class="kf-lbl">{{01 · 지표 — 사용자 관점 이름}}</span>
+      <span class="kf-lbl">{{01}} · <span class="tag-pkg">{{패키지 화면 이름}}</span>{{지표 — 사용자 관점 이름, 패키지 이름과 겹치는 말 빼기}}</span>
       <span class="kf-val"><span class="hl">{{이후}}</span><span class="u">{{단위}}</span></span>
       <span class="kf-from">이전 <b>{{이전}}</b><span class="badge">{{−NN%}}</span></span>
       <span class="kf-bars" aria-hidden="true"><span>이전</span><i></i><span>이후</span><i class="after" style="--w: {{이후÷이전×100}}%"></i></span>
@@ -240,7 +241,7 @@
         <div class="mt-wrap"><table class="metrics">
           <thead><tr><th>지표</th><th class="n">이전</th><th class="n">이후</th><th class="n">변화</th></tr></thead>
           <tbody>
-            <tr><td>{{지표}}</td><td class="n before">{{이전}}</td><td class="n after"><span>{{이후}}</span></td><td class="n delta"><span class="badge soft">{{−NN%}}</span></td></tr>
+            <tr><td><span class="tag-pkg">{{패키지 화면 이름}}</span>{{지표}}</td><td class="n before">{{이전}}</td><td class="n after"><span>{{이후}}</span></td><td class="n delta"><span class="badge soft">{{−NN%}}</span></td></tr>
           </tbody>
         </table></div>
         <p class="metric-note">{{측정 조건 — 규모·환경·못 잰 것}}</p>
@@ -305,7 +306,7 @@
     </ul>
   </section>
 
-  <footer>{{ORG}} · {{YEAR}} · 주간 정기회의 보고서 템플릿 v3.6.0</footer>
+  <footer>{{ORG}} · {{YEAR}} · 주간 정기회의 보고서 템플릿 v3.7.0</footer>
 </div>
 
 <script>
