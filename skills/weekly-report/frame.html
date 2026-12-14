@@ -1,16 +1,16 @@
 <!--
   주간 정기회의 보고서 프레임 (재사용 골격) — weekly-report 스킬의 산출 골격. 작성 규칙은 SKILL.md.
-  프레임 버전: v2.2.0  (변경 시 SKILL.md §버전 관리대로 bump + 세 곳 동기화 · 이력은 CHANGELOG.md)
-  성격: 정기회의 5분 발표용. 회의일 기준 직전 7일(일일 보고서)을 참고해 메인 task 를 큰 카테고리
-        3~4개로 묶어 핵심만. 각 카테고리는 데모뷰(가능하면) 제공.
-  사용법: 이 파일 복사 → {{...}} 채우기 → 카테고리 카드 3~4개(기본 3, 도메인 축이면 w4 추가) → 각 카드 데모뷰 채우기 → Artifact 발행.
+  프레임 버전: v3.0.0  (변경 시 SKILL.md §버전 관리대로 bump + 세 곳 동기화 · 이력은 CHANGELOG.md)
+  성격: 정기회의 5분 발표용. 일일 보고서를 날짜순으로 취합하지 않는다 — 그 주의 **중심 주제 2~3개**를 골라
+        주제마다 「문제 → 한 일 → 전후 수치 → 남은 것·다음」 이야기로 설명한다. 주제에 안 든 작업은 「그 밖의 작업」 한 줄씩.
+  사용법: 이 파일 복사 → {{...}} 채우기 → 주제 카드 2~3개(w3 는 선택) → 그 밖의 작업 → 타임라인(접힘) → Artifact 발행.
           CSS/스크립트는 손대지 않는다(프레임 고정).
   제목 규칙: "{{MONTH}}월 {{WEEKNUM}}주차 주간 정기회의 보고서"
     - 회의일 D = 보고 주의 회의 요일.  기간 = (D−7) ~ (D−1).
     - MONTH = D의 월,  WEEKNUM = D가 그 달의 몇째 주 = ceil(D.일 / 7)  (1~7일=1, 8~14=2 …).
   작성자: {{AUTHOR}} — report-config.json 의 author + authorTitle 을 채운다(하드코딩 금지).
-  데모뷰: 카테고리 1건당 .demo 1개. ① 캡처/GIF → <img src="data:image/...;base64,…">  ②인라인 SVG 스키매틱
-          ③ 둘 다 불가 → .demo.placeholder 로 '데모 준비중' 캡션. (외부 URL 금지 — CSP, data-URI 만)
+  데모뷰: 주제 1건당 .demo 1개(선택). ① 캡처/GIF → <img src="data:image/...;base64,…">  ②인라인 SVG 스키매틱
+          ③ 둘 다 불가 → 데모 블록째 삭제(v3.0.0). (외부 URL 금지 — CSP, data-URI 만)
   TAG class: bug | fix | feat | chore | docs.   넘버링: 두 자리(01 02 03). 목차·본문 1:1.
 -->
 <title>주간 정기회의 보고서 — {{MONTH}}월 {{WEEKNUM}}주차</title>
@@ -122,7 +122,7 @@
   .lede { margin-top: 18px; font-size: 16px; color: var(--ink-soft); padding: 0 4px; }
   .lede b { color: var(--ink); font-weight: 600; }
 
-  /* ── 메인 과제 카테고리 카드 (3~4개) ── */
+  /* ── 중심 주제 카드 (2~3개) ── */
   .cards { margin-top: 22px; display: flex; flex-direction: column; gap: 18px; }
   .work { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 24px 26px; box-shadow: var(--card-shadow); transition: transform .2s cubic-bezier(.2,.7,.3,1), box-shadow .2s, border-color .2s; }
   .work:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: var(--accent-border); }
@@ -137,12 +137,8 @@
   .status.done { color: var(--good); background: var(--feat-bg); border: 1px solid var(--feat-bd); }
   .status.wip  { color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent-border); }
   .status.todo { color: var(--ink-faint); background: var(--cause-bg); border: 1px solid var(--line); }
-  /* 진행률 바 */
-  .progress { display: flex; align-items: center; gap: 11px; margin: -2px 0 16px; }
-  .progress .bar { flex: 1; height: 8px; border-radius: 5px; background: var(--cause-bg); overflow: hidden; border: 1px solid var(--cause-bd); }
-  .progress .bar > i { display: block; height: 100%; width: var(--p, 0%); background: var(--accent); border-radius: 5px; transition: width .6s cubic-bezier(.2,.7,.3,1); }
-  .progress.done .bar > i { background: var(--good); }
-  .progress .pct { font-family: var(--mono); font-size: 12.5px; font-weight: 700; color: var(--ink-soft); font-variant-numeric: tabular-nums; min-width: 38px; text-align: right; }
+  /* 주제 한 줄 — 왜 이 주제인가(제목 아래) */
+  .topic-why { margin: -6px 0 16px; font-size: 15.5px; color: var(--ink-soft); }
   .rows { display: flex; flex-direction: column; gap: 11px; }
   .row { display: flex; flex-direction: column; gap: 5px; border-radius: 9px; padding: 13px 15px; }
   .row .label { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
@@ -159,6 +155,22 @@
   .row.result .label .arrow { font-size: 13px; }
   .row.result .val { color: var(--result-ink); font-size: 16.5px; }
   .row.result .val b { color: var(--result-ink-strong); }
+  /* 한 일 — 여러 날·PR 을 묶은 서술(중립 패널, 문제와 다음 사이) */
+  .row.did { background: var(--panel); border: 1px solid var(--line); }
+  .row.did .label { color: var(--ink-soft); }
+  .row.did .val { color: var(--ink); }
+  .row.did .when { font-family: var(--mono); font-size: 12.5px; color: var(--ink-faint); margin-left: 6px; white-space: nowrap; }
+
+  /* 전후 수치 — 지표 하나 = 한 줄(이전 → 이후 + 변화) */
+  .metrics { display: flex; flex-direction: column; gap: 8px; }
+  .metric { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: baseline; padding: 10px 13px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); }
+  .metric .m-lbl { font-size: 14.5px; color: var(--ink-soft); }
+  .metric .m-delta { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent-border); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+  .metric .m-val { grid-column: 1 / -1; font-family: var(--mono); font-size: 16px; font-variant-numeric: tabular-nums; }
+  .metric .m-before { color: var(--bug); }
+  .metric .m-arrow { color: var(--ink-faint); margin: 0 7px; }
+  .metric .m-after { color: var(--accent); font-weight: 700; }
+  .metric-note { margin: 2px 2px 0; font-size: 13px; color: var(--ink-faint); }
 
   /* ── 데모뷰 (캡처/GIF data-URI 또는 인라인 SVG 스키매틱) ── */
   .demo { margin-top: 16px; border: 1px solid var(--line); border-radius: 11px; overflow: hidden; background: var(--cause-bg); }
@@ -205,6 +217,17 @@
   .check a.files { font-family: var(--mono); font-size: 13px; color: var(--ink-faint); text-decoration: none; }
   .check a.files:hover { color: var(--accent); }
   .check.empty span { color: var(--ink-faint); }
+  /* 그 밖의 작업 — 주제에 안 든 작업 한 줄씩 */
+  .others .item .when { font-family: var(--mono); font-size: 12.5px; color: var(--ink-faint); flex: none; min-width: 46px; }
+  .others .item a { color: var(--ink-faint); font-family: var(--mono); font-size: 12.5px; text-decoration: none; }
+  .others .item a:hover { color: var(--accent); }
+  /* 접히는 패널(타임라인) — summary 가 제목 */
+  details.panel > summary { list-style: none; cursor: pointer; }
+  details.panel > summary::-webkit-details-marker { display: none; }
+  details.panel > summary h2 { margin: 0; }
+  details.panel > summary h2::after { content: "펼치기 ▾"; margin-left: auto; font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--ink-faint); }
+  details.panel[open] > summary h2::after { content: "접기 ▴"; }
+  details.panel[open] > summary { margin-bottom: 18px; }
   .note { font-size: 13.5px; color: var(--ink-faint); margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--line); }
   footer { margin-top: 40px; font-size: 13px; color: var(--ink-faint); font-family: var(--mono); text-align: center; }
 
@@ -219,19 +242,23 @@
     .hero-ghost { display: none !important; }
     .stat { background: #fff !important; border: 1px solid #c9c9c9 !important; }
     .work, .panel { page-break-inside: avoid; box-shadow: none; border: 1px solid #c9c9c9; }
+    /* 접힌 타임라인도 PDF 에는 펼쳐 싣는다(아래 beforeprint 스크립트와 두 겹) */
+    details.panel::details-content { content-visibility: visible; display: block; }
+    details.panel > summary h2::after { content: none; }
     a { color: inherit; text-decoration: none; }
   }
 </style>
 
-<!-- 목차: 메인 과제 카테고리 3~4개 + 타임라인 + 다음 단계. 번호는 본문과 1:1. 4번째(w4)는 선택. -->
+<!-- 목차: 중심 주제 2~3개 + 그 밖의 작업 + 타임라인(+ 다음 단계 — 옵트인). 번호는 본문과 1:1. 3번째 주제(w3)는 선택.
+     주제 K개 → 그 밖의 작업 {{NO}} = K+1 · 타임라인 {{NT}} = K+2 · 다음 단계 {{NN}} = K+3. -->
 <nav class="toc" aria-label="목차">
   <p class="toc-label">목차</p>
   <ol>
-    <li><a href="#w1"><span class="no">01</span><span class="tg feat">{{TAG}}</span><span class="txt">{{카테고리 1}}</span></a></li>
-    <li><a href="#w2"><span class="no">02</span><span class="tg fix">{{TAG}}</span><span class="txt">{{카테고리 2}}</span></a></li>
-    <li><a href="#w3"><span class="no">03</span><span class="tg feat">{{TAG}}</span><span class="txt">{{카테고리 3}}</span></a></li>
-    <!-- 선택: 4번째 카테고리(도메인 중요 작업 등). 안 쓰면 이 줄 삭제 + 타임라인·다음단계 번호 04·05 로. -->
-    <li><a href="#w4"><span class="no">04</span><span class="tg docs">{{TAG}}</span><span class="txt">{{카테고리 4}}</span></a></li>
+    <li><a href="#w1"><span class="no">01</span><span class="tg feat">{{TAG}}</span><span class="txt">{{주제 1}}</span></a></li>
+    <li><a href="#w2"><span class="no">02</span><span class="tg fix">{{TAG}}</span><span class="txt">{{주제 2}}</span></a></li>
+    <!-- 선택: 3번째 주제. 안 쓰면 이 줄 삭제 + 이후 번호를 하나씩 당긴다. -->
+    <li><a href="#w3"><span class="no">03</span><span class="tg feat">{{TAG}}</span><span class="txt">{{주제 3}}</span></a></li>
+    <li><a href="#others"><span class="no">{{NO}}</span><span class="txt">그 밖의 작업</span></a></li>
     <li><a href="#timeline"><span class="no">{{NT}}</span><span class="txt">일자별 타임라인</span></a></li>
     <!-- 다음 단계 · 논의 = 기본 미표시. 사용자가 지시할 때만 아래 줄·섹션 포함(번호 {{NN}}). -->
     <li><a href="#next"><span class="no">{{NN}}</span><span class="txt">다음 단계 · 논의</span></a></li>
@@ -239,10 +266,10 @@
 </nav>
 
 <nav class="topnav" aria-label="목차">
-  <a href="#w1"><span class="n">01</span>{{카테고리 1}}</a>
-  <a href="#w2"><span class="n">02</span>{{카테고리 2}}</a>
-  <a href="#w3"><span class="n">03</span>{{카테고리 3}}</a>
-  <a href="#w4"><span class="n">04</span>{{카테고리 4}}</a><!-- 선택(w4) -->
+  <a href="#w1"><span class="n">01</span>{{주제 1}}</a>
+  <a href="#w2"><span class="n">02</span>{{주제 2}}</a>
+  <a href="#w3"><span class="n">03</span>{{주제 3}}</a><!-- 선택(w3) -->
+  <a href="#others"><span class="n">{{NO}}</span>그 밖의 작업</a>
   <a href="#timeline"><span class="n">{{NT}}</span>타임라인</a>
   <a href="#next"><span class="n">{{NN}}</span>다음 단계</a><!-- 기본 미표시(사용자 지시 시에만) -->
 </nav>
@@ -258,35 +285,42 @@
       <span><span class="k">작성자</span><b>{{AUTHOR}}</b></span>
     </div>
     <div class="dash">
-      <div class="stat"><span class="stat-num">{{n}}</span><span class="stat-lbl">메인 과제</span></div>
+      <div class="stat"><span class="stat-num">{{n}}</span><span class="stat-lbl">중심 주제</span></div>
       <div class="stat"><span class="stat-num">{{n}}</span><span class="stat-lbl">완료</span></div>
       <div class="stat"><span class="stat-num">{{n}}</span><span class="stat-lbl">진행 중</span></div>
     </div>
   </header>
 
-  <!-- 회의 한 줄 요약(선택): 그 주를 한 문장으로. 불필요하면 줄 삭제. -->
-  <p class="lede">{{이번 주 한 마디 — 러프하게 어디까지 왔는지}}</p>
+  <!-- 이번 주 요지(필수): 중심 주제를 아우르는 한 문장. 날짜·작업을 나열하지 않는다. -->
+  <p class="lede">{{이번 주 요지 — 중심 주제를 한 문장으로}}</p>
 
-  <!-- 메인 과제: 3~4개(기본 3; 도메인 중요 작업이 별도 축이면 w4 추가). 5분 발표용 — 항목당 ~1분.
-       각 카드 = 상태 배지(완료/진행중/예정) + 진행률 바 + 현황(어디까지) → 다음(다음 할 것) + 데모뷰(선택). 러프·간결. -->
+  <!-- 중심 주제 2~3개(기본 2; 별도 축이면 w3). 일일 보고서를 날짜순으로 옮기지 않는다 — 여러 날·여러 PR 을 한 주제로 묶어
+       「문제 → 한 일 → 전후 수치 → 남은 것·다음」 이야기로. 항목당 발표 ~1.5분.
+       상태 배지만 둔다(진행률 % 없음): done(완료) | wip(진행중) | todo(예정). -->
   <div class="cards">
     <article class="work reveal" id="w1">
       <div class="work-head">
         <span class="wnum">01</span><span class="tag feat">{{TAG}}</span>
-        <h3>{{메인 과제 1 — 큰 카테고리}}</h3>
-        <span class="status wip">{{진행중}}</span><!-- class: done(완료)|wip(진행중)|todo(예정) -->
+        <h3>{{주제 1 — 무엇이 좋아졌나, 결과형 한 문장}}</h3>
+        <span class="status done">{{완료}}</span><!-- class: done(완료)|wip(진행중)|todo(예정) -->
       </div>
-      <div class="progress wip"><span class="bar"><i style="--p: {{%}}%"></i></span><span class="pct">{{%}}%</span></div>
+      <p class="topic-why">{{왜 이번 주의 주제인가 — 누가 무엇에 불편했나 한 줄}}</p>
       <div class="rows">
-        <div class="row cause"><span class="label">현황</span><div class="val"><ul><li>{{어디까지 했는지 1}}</li><li>{{현황 2}}</li></ul></div></div>
-        <div class="row result"><span class="label"><span class="arrow">→</span> 다음</span><div class="val"><ul><li>{{다음에 할 것 1}}</li></ul></div></div>
+        <div class="row cause"><span class="label">문제</span><div class="val"><ul><li>{{이전에 어땠나 — 사용자가 겪은 증상}}</li><li>{{원인 한 줄}}</li></ul></div></div>
+        <div class="row did"><span class="label">한 일</span><div class="val"><ul><li>{{한 일 1}}<span class="when">{{MM/DD}}</span></li><li>{{한 일 2}}<span class="when">{{MM/DD}}</span></li></ul></div></div>
+        <div class="row did"><span class="label">전후 수치</span><div class="val">
+          <div class="metrics">
+            <div class="metric"><span class="m-lbl">{{지표 — 사용자 관점 이름}}</span><span class="m-delta">{{−NN%}}</span><span class="m-val"><span class="m-before">{{이전}}</span><span class="m-arrow">→</span><span class="m-after">{{이후}}</span></span></div>
+          </div>
+          <p class="metric-note">{{측정 조건 — 규모·환경·못 잰 것}}</p>
+        </div></div>
+        <div class="row result"><span class="label"><span class="arrow">→</span> 남은 것 · 다음</span><div class="val"><ul><li>{{남은 것 또는 다음 할 것}}</li></ul></div></div>
       </div>
-      <!-- 데모뷰: ①<img src="data:image/gif;base64,…"> 캡처/GIF  ②아래처럼 인라인 SVG  ③불가 시 .demo.placeholder -->
+      <!-- 데모뷰(선택): ①<img src="data:image/gif;base64,…"> ②인라인 SVG ③없으면 블록째 삭제(주제형에서는 필수 아님) -->
       <div class="demo">
         <div class="demo-bar"><span class="dots"><i></i><i></i><i></i></span><span class="demo-label">데모뷰</span></div>
         <div class="demo-stage">
           <svg viewBox="0 0 440 150" width="440" role="img" aria-label="{{데모 설명}}">
-            <!-- 예시 스키매틱: 블록/포트/엣지. 실제 기능에 맞게 도형 교체. -->
             <rect class="d-block" x="40" y="48" width="120" height="54" rx="9"/>
             <rect class="d-block" x="280" y="48" width="120" height="54" rx="9"/>
             <rect class="d-port" x="156" y="68" width="9" height="14" rx="2"/>
@@ -303,89 +337,75 @@
     <article class="work reveal" id="w2">
       <div class="work-head">
         <span class="wnum">02</span><span class="tag fix">{{TAG}}</span>
-        <h3>{{메인 과제 2 — 큰 카테고리}}</h3>
-        <span class="status wip">{{진행중}}</span><!-- class: done(완료)|wip(진행중)|todo(예정) -->
+        <h3>{{주제 2}}</h3>
+        <span class="status wip">{{진행중}}</span>
       </div>
-      <div class="progress wip"><span class="bar"><i style="--p: {{%}}%"></i></span><span class="pct">{{%}}%</span></div>
+      <p class="topic-why">{{왜 이번 주의 주제인가}}</p>
       <div class="rows">
-        <div class="row cause"><span class="label">현황</span><div class="val"><ul><li>{{어디까지 했는지 1}}</li><li>{{현황 2}}</li></ul></div></div>
-        <div class="row result"><span class="label"><span class="arrow">→</span> 다음</span><div class="val"><ul><li>{{다음에 할 것 1}}</li></ul></div></div>
-      </div>
-      <div class="demo placeholder">
-        <div class="demo-bar"><span class="dots"><i></i><i></i><i></i></span><span class="demo-label">데모뷰</span></div>
-        <div class="demo-stage">데모 준비중 — 캡처/GIF 또는 SVG 삽입</div>
+        <div class="row cause"><span class="label">문제</span><div class="val"><ul><li>{{이전 증상}}</li></ul></div></div>
+        <div class="row did"><span class="label">한 일</span><div class="val"><ul><li>{{한 일}}<span class="when">{{MM/DD}}</span></li></ul></div></div>
+        <!-- 수치가 없는 주제면 「전후 수치」 행을 통째로 삭제한다(지어내지 않는다) -->
+        <div class="row result"><span class="label"><span class="arrow">→</span> 남은 것 · 다음</span><div class="val"><ul><li>{{남은 것 또는 다음 할 것}}</li></ul></div></div>
       </div>
     </article>
 
+    <!-- 선택: 3번째 주제. 2개면 이 article 통째 삭제 + 목차·점프바 줄 삭제 + 번호 당기기. -->
     <article class="work reveal" id="w3">
       <div class="work-head">
-        <span class="wnum">03</span><span class="tag docs">{{TAG}}</span>
-        <h3>{{메인 과제 3 — 큰 카테고리}}</h3>
-        <span class="status wip">{{진행중}}</span><!-- class: done(완료)|wip(진행중)|todo(예정) -->
+        <span class="wnum">03</span><span class="tag feat">{{TAG}}</span>
+        <h3>{{주제 3}}</h3>
+        <span class="status wip">{{진행중}}</span>
       </div>
-      <div class="progress wip"><span class="bar"><i style="--p: {{%}}%"></i></span><span class="pct">{{%}}%</span></div>
+      <p class="topic-why">{{왜 이번 주의 주제인가}}</p>
       <div class="rows">
-        <div class="row cause"><span class="label">현황</span><div class="val"><ul><li>{{어디까지 했는지 1}}</li><li>{{현황 2}}</li></ul></div></div>
-        <div class="row result"><span class="label"><span class="arrow">→</span> 다음</span><div class="val"><ul><li>{{다음에 할 것 1}}</li></ul></div></div>
-      </div>
-      <div class="demo placeholder">
-        <div class="demo-bar"><span class="dots"><i></i><i></i><i></i></span><span class="demo-label">데모뷰</span></div>
-        <div class="demo-stage">데모 준비중 — 캡처/GIF 또는 SVG 삽입</div>
-      </div>
-    </article>
-
-    <!-- 선택: 4번째 카테고리(예: 도메인 중요 작업). 3개면 이 article 통째 삭제. -->
-    <article class="work reveal" id="w4">
-      <div class="work-head">
-        <span class="wnum">04</span><span class="tag docs">{{TAG}}</span>
-        <h3>{{메인 과제 4 — 큰 카테고리}}</h3>
-        <span class="status wip">{{진행중}}</span><!-- class: done(완료)|wip(진행중)|todo(예정) -->
-      </div>
-      <div class="progress wip"><span class="bar"><i style="--p: {{%}}%"></i></span><span class="pct">{{%}}%</span></div>
-      <div class="rows">
-        <div class="row cause"><span class="label">현황</span><div class="val"><ul><li>{{어디까지 했는지 1}}</li><li>{{현황 2}}</li></ul></div></div>
-        <div class="row result"><span class="label"><span class="arrow">→</span> 다음</span><div class="val"><ul><li>{{다음에 할 것 1}}</li></ul></div></div>
-      </div>
-      <div class="demo placeholder">
-        <div class="demo-bar"><span class="dots"><i></i><i></i><i></i></span><span class="demo-label">데모뷰</span></div>
-        <div class="demo-stage">데모 준비중 — 캡처/GIF 또는 SVG 삽입</div>
+        <div class="row cause"><span class="label">문제</span><div class="val"><ul><li>{{이전 증상}}</li></ul></div></div>
+        <div class="row did"><span class="label">한 일</span><div class="val"><ul><li>{{한 일}}<span class="when">{{MM/DD}}</span></li></ul></div></div>
+        <div class="row result"><span class="label"><span class="arrow">→</span> 남은 것 · 다음</span><div class="val"><ul><li>{{남은 것 또는 다음 할 것}}</li></ul></div></div>
       </div>
     </article>
   </div>
 
   <div class="section-break"><span>기록</span></div>
 
-  <!-- 일자별 타임라인: 보고 기간(회의일 −7 ~ −1)의 요일별 한 줄 + 그날 일일 보고서로 점프.
-       링크(필수): 각 일자의 ↗ 일일 보고서 URL 은 ~/.claude/chan-reports/artifact-urls.md 에서 조회해 자동으로 단다.
-                  인덱스에 없는 날(보고서 미발행)만 링크 생략. 인덱스가 비어 있어도 정상 — 링크만 없다.
-       표시 규칙: 평일은 작업 없어도 .check.empty(작업 없음, 점 흐리게)로 표시.
-                 토·일은 일일 보고서가 있을 때만 행 표시 — 없으면 행 자체를 생략(추가 안 함). → 행 5~7개. -->
-  <section class="panel timeline reveal" id="timeline">
-    <h2><span class="pnum">{{NT}}</span>일자별 타임라인</h2><!-- 카드 3개면 04, 4개면 05 -->
-    <div class="checks">
-      <div class="check"><span class="mark">{{MM/DD}}</span><span><b>{{요일}}</b> {{그날 한 일 한 줄}} <a class="files" href="{{일일 보고서 URL}}">↗ 일일 보고서</a></span></div>
-      <div class="check empty"><span class="mark">{{MM/DD}}</span><span><b>{{평일}}</b> 작업 없음</span></div>
-      <!-- … 평일(수·목·금·월·화) 행 + 토·일은 일일 보고서 있을 때만 행 추가 … -->
+  <!-- 그 밖의 작업(필수): 중심 주제에 안 든 그 주의 작업(PR) 한 줄씩. 빠뜨리지 않되 주제를 흐리지 않는다.
+       한 줄 = 날짜 + 결과형 한 문장 + 그날 일일 보고서 링크. 없으면 「없음」 한 줄. -->
+  <section class="panel others reveal" id="others">
+    <h2><span class="pnum">{{NO}}</span>그 밖의 작업</h2>
+    <div class="checklist">
+      <div class="item"><span class="when">{{MM/DD}}</span><span>{{결과형 한 문장}} <a href="{{일일 보고서 URL}}">↗</a></span></div>
+      <div class="item"><span class="when">{{MM/DD}}</span><span>{{결과형 한 문장}} <a href="{{일일 보고서 URL}}">↗</a></span></div>
     </div>
   </section>
 
-  <!-- 다음 단계 · 논의 = 기본 미표시(OPT-IN). 사용자가 명시적으로 지시할 때만 이 section 포함.
-       미포함이 기본 → 그때는 이 section + 목차/점프바 #next 줄 삭제, 타임라인이 마지막 섹션.
-       포함 시 번호 {{NN}} = 카드수+2. 회의 액션 아이템 위주, 짧게. -->
+  <!-- 일자별 타임라인(접힘 — 보조): 보고 기간(회의일 −7 ~ −1)의 요일별 한 줄 + 그날 일일 보고서로 점프.
+       링크(필수): 각 일자의 ↗ 일일 보고서 URL 은 ~/.claude/chan-reports/artifact-urls.md 에서 조회해 자동으로 단다.
+       표시 규칙: 평일은 작업 없어도 .check.empty, 토·일은 일일 보고서가 있을 때만 행 표시. PDF 에는 펼쳐 싣는다. -->
+  <details class="panel timeline reveal" id="timeline">
+    <summary><h2><span class="pnum">{{NT}}</span>일자별 타임라인</h2></summary>
+    <div class="checks">
+      <div class="check"><span class="mark">{{MM/DD}}</span><span><b>{{요일}}</b> {{그날 한 일 한 줄}} <a class="files" href="{{일일 보고서 URL}}">↗ 일일 보고서</a></span></div>
+      <div class="check empty"><span class="mark">{{MM/DD}}</span><span><b>{{평일}}</b> 작업 없음</span></div>
+    </div>
+  </details>
+
+  <!-- 다음 단계 · 논의 = 기본 미표시(OPT-IN). 사용자가 명시적으로 지시할 때만 포함. 포함 시 번호 {{NN}} = 주제수+3. -->
   <section class="panel reveal" id="next">
-    <h2><span class="pnum">{{NN}}</span>다음 단계 · 논의</h2><!-- 포함 시에만. 카드 3개+포함이면 05 -->
+    <h2><span class="pnum">{{NN}}</span>다음 단계 · 논의</h2>
     <div class="checklist">
       <div class="item"><span class="box">□</span><span><b>{{다음 단계/논의 1}}</b> — {{메모}}</span></div>
-      <div class="item"><span class="box">□</span><span><b>{{다음 단계/논의 2}}</b> — {{메모}}</span></div>
     </div>
     <p class="note">{{이월·블로커·외부 대기 — 없으면 줄 삭제}}</p>
   </section>
 
-  <footer>{{ORG}} · {{YEAR}} · 주간 정기회의 보고서 템플릿 v2.2.0</footer>
+  <footer>{{ORG}} · {{YEAR}} · 주간 정기회의 보고서 템플릿 v3.0.0</footer>
 </div>
 
 <script>
   document.documentElement.classList.add('js');
+  // 인쇄(PDF 변환) 때 접힌 패널을 펼친다 — CSS(::details-content)를 못 따르는 브라우저용 두 번째 겹.
+  window.addEventListener('beforeprint', function () {
+    Array.prototype.forEach.call(document.querySelectorAll('details.panel'), function (d) { d.open = true; });
+  });
   (function () {
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var links = Array.prototype.slice.call(document.querySelectorAll('.toc a, .topnav a'));
