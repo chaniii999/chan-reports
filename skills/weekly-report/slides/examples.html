@@ -10,20 +10,10 @@
 <aside>{{발표 첫마디}}</aside>
 </section>
 
-<!-- ② 한눈에 (id="numbers") — 주제마다 카드 하나: 사용자 체감 한 줄 + 이후 값 + 이전 값 + 줄어든 비율 -->
-<section id="numbers" class="numbers">
-<p class="eyebrow">이번 주 한눈에</p>
-<h2>{{세 주제를 묶는 결론 한 줄}}</h2>
-<div class="cards3">
-<div class="kc"><h3>{{사용자가 느끼는 변화}}</h3><p class="num">{{이후}}</p><p class="was">이전 {{이전}}</p><span class="cut">{{−NN%}}</span></div>
-<!-- 카드 2·3 같은 꼴 -->
-</div>
-<aside>{{측정 환경·출처}}</aside>
-</section>
-
-<!-- ③ 주제 — 전후 막대 (id="t1" 등). 막대 폭: 이전 80%, 이후 = 이후/이전 × 80% (최소 0.6%). 크게 줄어든 것부터 -->
+<!-- 주제 장 머리: 왼쪽 주제 번호·이름·상태, 오른쪽 그 주제가 바꾼 패키지 id 칩(전부). 한눈에 장은 두지 않는다.
+② 주제 — 전후 막대 (id="t1" 등). 막대 폭: 이전 80%, 이후 = 이후/이전 × 80% (최소 0.6%). 크게 줄어든 것부터 -->
 <section id="t1">
-<p class="eyebrow">01 · {{주제 이름}} · {{진행 중|완료}}</p>
+<div class="top"><p class="eyebrow">01 · {{주제 이름}} · {{진행 중|완료}}</p><div class="pkgs"><span class="pkg">{{패키지 id}}</span><span class="pkg">{{패키지 id}}</span></div></div>
 <h2>{{결론 — 예: 무엇이 N초 → M초}}</h2>
 <div class="bars">
 <div class="bar"><p class="lab">{{지표 이름}}</p><div class="track"><div class="bv"><div class="b before" style="width:80%"></div><span class="v p">{{이전}}</span></div><div class="bv"><div class="b after" style="width:{{폭}}%"></div><span class="v a">{{이후}}</span></div></div><p class="pct">{{−NN%}}</p></div>
@@ -35,9 +25,9 @@
 <aside>{{측정 기준·스트레스 시험 여부·못 잰 것}}</aside>
 </section>
 
-<!-- ④ 이력 타임라인 (여러 주에 걸친 개선을 보여 줄 때만). 점은 5개 안팎, 마지막(핵심)은 class="st key" -->
+<!-- ③ 이력 타임라인 (여러 주에 걸친 개선을 보여 줄 때만). 점은 5개 안팎, 마지막(핵심)은 class="st key" -->
 <section id="t2h">
-<p class="eyebrow">02 · {{주제}} 이력</p>
+<div class="top"><p class="eyebrow">02 · {{주제}} 이력</p><div class="pkgs"><span class="pkg">{{패키지 id}}</span><span class="pkg">{{패키지 id}}</span></div></div>
 <h2>{{결론 한 줄}}</h2>
 <div class="tl"><div class="line"></div>
 <div class="st"><div class="dot"></div><p class="d">{{MM/DD}}</p><p class="w">{{한 일}}</p><p class="n">{{이전}} → <b>{{이후}}</b></p></div>
@@ -47,9 +37,9 @@
 <aside>{{회차마다 다른 착수 전 수치 등}}</aside>
 </section>
 
-<!-- ⑤ 이전/이후 두 칸 (수치가 없는 동작 개선) -->
+<!-- ④ 이전/이후 두 칸 (수치가 없는 동작 개선) -->
 <section id="t3">
-<p class="eyebrow">03 · {{주제}} · {{상태}}</p>
+<div class="top"><p class="eyebrow">03 · {{주제}} · {{상태}}</p><div class="pkgs"><span class="pkg">{{패키지 id}}</span><span class="pkg">{{패키지 id}}</span></div></div>
 <h2>{{결론 한 줄}}</h2>
 <div class="ba">
 <div class="col bad"><p class="t">이전</p><div class="ln"><span class="m">✕</span><p>{{문제 한 줄}}</p></div></div>
