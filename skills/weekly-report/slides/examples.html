@@ -1,0 +1,59 @@
+<!-- 주간 발표 슬라이드 견본 — 장 종류별 마크업. 클래스는 slides/deck.css. {{…}} 는 매주 채운다.
+     장마다 결론 한 줄(h2) + 큰 숫자·막대·한 줄 문장만. 측정 조건·출처·못 잰 것은 <aside>(발표자 메모)로. -->
+
+<!-- ① 표지 (id="cover") -->
+<section id="cover" class="dark" style="justify-content:center;gap:44px">
+<p class="eyebrow">{{PROJECT}} · 주간 정기회의 · {{MONTH}}월 {{WEEKNUM}}주차</p>
+<h1>{{이번 주 요지 한 줄 — 결과를 숫자로}}</h1>
+<div class="chips"><span class="chip"><b>01</b>{{주제1 짧은 이름}}</span><span class="chip"><b>02</b>{{주제2}}</span><span class="chip"><b>03</b>{{주제3}}</span></div>
+<div class="meta"><p>회의일 <b>{{MEETING_DATE}}</b></p><p>보고 기간 <b>{{START}} ~ {{END}}</b></p><p>발표 <b>{{AUTHOR}}</b></p></div>
+<aside>{{발표 첫마디}}</aside>
+</section>
+
+<!-- ② 한눈에 (id="numbers") — 주제마다 카드 하나: 사용자 체감 한 줄 + 이후 값 + 이전 값 + 줄어든 비율 -->
+<section id="numbers" class="numbers">
+<p class="eyebrow">이번 주 한눈에</p>
+<h2>{{세 주제를 묶는 결론 한 줄}}</h2>
+<div class="cards3">
+<div class="kc"><h3>{{사용자가 느끼는 변화}}</h3><p class="num">{{이후}}</p><p class="was">이전 {{이전}}</p><span class="cut">{{−NN%}}</span></div>
+<!-- 카드 2·3 같은 꼴 -->
+</div>
+<aside>{{측정 환경·출처}}</aside>
+</section>
+
+<!-- ③ 주제 — 전후 막대 (id="t1" 등). 막대 폭: 이전 80%, 이후 = 이후/이전 × 80% (최소 0.6%). 크게 줄어든 것부터 -->
+<section id="t1">
+<p class="eyebrow">01 · {{주제 이름}} · {{진행 중|완료}}</p>
+<h2>{{결론 — 예: 무엇이 N초 → M초}}</h2>
+<div class="bars">
+<div class="bar"><p class="lab">{{지표 이름}}</p><div class="track"><div class="bv"><div class="b before" style="width:80%"></div><span class="v p">{{이전}}</span></div><div class="bv"><div class="b after" style="width:{{폭}}%"></div><span class="v a">{{이후}}</span></div></div><p class="pct">{{−NN%}}</p></div>
+</div>
+<div class="strip">
+<div class="sbox"><p>{{원인 → 고친 것 한 줄}}</p></div>
+<div class="sbox warn"><p><b>{{함께 잡은 심각 결함}}</b> — {{한 줄}}</p></div>
+</div>
+<aside>{{측정 기준·스트레스 시험 여부·못 잰 것}}</aside>
+</section>
+
+<!-- ④ 이력 타임라인 (여러 주에 걸친 개선을 보여 줄 때만). 점은 5개 안팎, 마지막(핵심)은 class="st key" -->
+<section id="t2h">
+<p class="eyebrow">02 · {{주제}} 이력</p>
+<h2>{{결론 한 줄}}</h2>
+<div class="tl"><div class="line"></div>
+<div class="st"><div class="dot"></div><p class="d">{{MM/DD}}</p><p class="w">{{한 일}}</p><p class="n">{{이전}} → <b>{{이후}}</b></p></div>
+<div class="st key"><div class="dot"></div><p class="d">{{MM/DD}}</p><p class="w">{{핵심 한 일}}</p><p class="n">{{이전}} → <b>{{이후}}</b></p></div>
+</div>
+<div class="total"><div><p class="k">누적 · {{지표}}</p><p class="big"><s>{{처음}} →</s> {{지금}}</p></div></div>
+<aside>{{회차마다 다른 착수 전 수치 등}}</aside>
+</section>
+
+<!-- ⑤ 이전/이후 두 칸 (수치가 없는 동작 개선) -->
+<section id="t3">
+<p class="eyebrow">03 · {{주제}} · {{상태}}</p>
+<h2>{{결론 한 줄}}</h2>
+<div class="ba">
+<div class="col bad"><p class="t">이전</p><div class="ln"><span class="m">✕</span><p>{{문제 한 줄}}</p></div></div>
+<div class="col good"><p class="t">이후</p><div class="ln"><span class="m">✓</span><p>{{고친 뒤 한 줄}}</p></div></div>
+</div>
+<aside>{{남은 것}}</aside>
+</section>
