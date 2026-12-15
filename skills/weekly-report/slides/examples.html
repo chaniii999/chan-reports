@@ -1,34 +1,34 @@
 <!-- 주간 발표 슬라이드 견본 — 장 종류별 마크업. 클래스는 slides/deck.css. {{…}} 는 매주 채운다.
      장마다 결론 한 줄(h2) + 큰 숫자·막대·한 줄 문장만. 측정 조건·출처·못 잰 것은 <aside>(발표자 메모)로. -->
 
-<!-- ① 표지 (id="cover") -->
+<!-- ① 표지 (id="cover") — 요지(h1) = 「분야:<br>결과 명사구 + 숫자」. 서술문(「~줄였다」) 금지. 메타는 보고 기간 · 발표자만(회의일 없음) -->
 <section id="cover" class="dark" style="justify-content:center;gap:44px">
 <p class="eyebrow">{{PROJECT}} · 주간 정기회의 · {{MONTH}}월 {{WEEKNUM}}주차</p>
-<h1>{{이번 주 요지 한 줄 — 결과를 숫자로}}</h1>
+<h1>{{분야 — 예: 퍼포먼스 개선}}:&nbsp;<br>{{결과 명사구 — 예: 주요 성능 병목 85~99% 감소}}</h1>
 <div class="chips"><span class="chip"><b>01</b>{{주제1 짧은 이름}}</span><span class="chip"><b>02</b>{{주제2}}</span><span class="chip"><b>03</b>{{주제3}}</span></div>
-<div class="meta"><p>회의일 <b>{{MEETING_DATE}}</b></p><p>보고 기간 <b>{{START}} ~ {{END}}</b></p><p>발표 <b>{{AUTHOR}}</b></p></div>
+<div class="meta"><p>보고 기간 <b>{{START}} ~ {{END}}</b></p><p>발표 <b>{{AUTHOR}}</b></p></div>
 <aside>{{발표 첫마디}}</aside>
 </section>
 
 <!-- ①-a 월간 목표 (id="goal-month") — 표지 바로 뒤. 목표 카드 2개 안팎.
      제목(h3) = 「대상<br>할 일 명사구」 두 줄 — 예: 「블록 에디터<br>안정성 확보와 최적화」. 설명 2~3줄은 구 단위로 <br>.
-     「이번 주」 칸 = 이 목표에 든 이번 주 결과(주제 장과 같은 수치). -->
+     카드는 제목 + 설명만 — 이번 주 결과는 다음 장(주간 목표)이 맡는다. -->
 <section id="goal-month">
-<div class="top"><p class="eyebrow">업무 목표 · {{MONTH}}월 월간</p></div>
+<div class="top"><p class="eyebrow">업무 목표 · {{MONTH}}월</p></div>
 <h2>월간 목표</h2>
 <div class="mg">
-<div class="gc"><p class="no">목표 1</p><h3>{{대상}}<br>{{할 일 — 명사구}}</h3><p class="why">{{무엇을 지키고,<br>무엇을 줄이나}}</p><div class="wk"><p class="t">이번 주</p><p>{{결과 1}}<br>{{결과 2}} <b>{{−NN%}}</b></p></div></div>
-<div class="gc"><p class="no">목표 2</p><h3>{{대상}}<br>{{할 일 — 명사구}}</h3><p class="why">{{어디에서<br>무엇을 바꾸나}}</p><div class="wk"><p class="t">이번 주</p><p>{{결과}} <b>{{−NN%}}</b> · {{결과}} <b>{{−NN%}}</b><br>{{결과}} <b>{{N건}}</b></p></div></div>
+<div class="gc"><p class="no">목표 1</p><h3>{{대상}}<br>{{할 일 — 명사구}}</h3><p class="why">{{무엇을 지키고,<br>무엇을 줄이나}}</p></div>
+<div class="gc"><p class="no">목표 2</p><h3>{{대상}}<br>{{할 일 — 명사구}}</h3><p class="why">{{어디에서<br>무엇을 바꾸나}}</p></div>
 </div>
-<aside>{{목표 둘을 한 문장씩 · 「이번 주」 칸이 무엇을 보여 주는지}}</aside>
+<aside>{{목표 둘을 한 문장씩}}</aside>
 </section>
 
-<!-- ①-b 주간 목표와 수행 결과 (id="goal-week") — 행 하나 = 주간 목표 하나. 변화 칸은 −NN% 또는 N건·해결, 장 칸은 그 결과를 설명하는 주제 장 번호. 모든 월간 목표가 한 행 이상 가져야 한다. -->
+<!-- ①-b 주간 목표 (id="goal-week") — 제목 = 「주간 목표: 이번 주 목표 한 줄」. 행 하나 = 수행 내용 하나. 변화 칸은 −NN% 또는 N건·해결, 장 칸은 그 결과를 설명하는 주제 장 번호. 모든 월간 목표가 한 행 이상 가져야 한다. -->
 <section id="goal-week">
-<div class="top"><p class="eyebrow">업무 목표 · {{MONTH}}월 {{WEEKNUM}}주차 주간</p></div>
-<h2>주간 목표와 수행 결과</h2>
+<div class="top"><p class="eyebrow">업무 목표 · {{MONTH}}월 {{WEEKNUM}}주차</p></div>
+<h2>주간 목표: {{이번 주 목표 — 대상 + 할 일 명사구, 예: 공통 계층 및 에디터의 성능 병목 개선}}</h2>
 <div class="gt">
-<div class="gr head"><p>목표</p><p>수행 결과</p><p class="c">변화</p><p class="c">장</p></div>
+<div class="gr head"><p>수행 내용</p><p>수행 결과</p><p class="c">변화</p><p class="c">장</p></div>
 <div class="gr"><p class="g">{{대상 + 할 일 명사구 — 예: 모델 저장소 갱신 지연 해소}}</p><p class="r">{{지표}} {{이전}}초 → <b>{{이후}}초</b></p><p class="c p">{{−NN%}}</p><p class="c s">{{01}}</p></div>
 <div class="gr"><p class="g">{{대상 + 할 일 — 예: 속성 창 선택 정합성 확보}}</p><p class="r">{{무엇을<br>해결}}</p><p class="c p">{{N건|해결}}</p><p class="c s">{{04}}</p></div>
 </div>
@@ -39,12 +39,12 @@
 ② 주제 — 전후 막대 (id="t1" 등). 막대 폭: 이전 80%, 이후 = 이후/이전 × 80% (최소 0.6%). 크게 줄어든 것부터 -->
 <section id="t1">
 <div class="top"><p class="eyebrow">01 · {{주제 이름}} · {{진행 중|완료}}</p><div class="pkgs"><span class="pkg">{{패키지 id}}</span><span class="pkg">{{패키지 id}}</span></div></div>
-<h2>{{결론 — 예: 무엇이 N초 → M초}}</h2>
+<h2>{{결론 — 예: 무엇이 N초 → M초}}</h2>   <!-- 여러 편집기 수치를 모은 장이라 결론 한 줄이 안 서면 h2 없이 막대만 -->
 <div class="bars">
-<div class="bar"><p class="lab">{{지표 이름}}<span>{{규모 — 예: 파일 602개 · 요소 1.9만 개 / 블록 170개 · 선 163개 / 함수 96개 · 흐름 142개 — 에디터는 요소 개수}}</span></p><div class="track"><div class="bv"><div class="b before" style="width:80%"></div><span class="v p">{{이전}}</span></div><div class="bv"><div class="b after" style="width:{{폭}}%"></div><span class="v a">{{이후}}</span></div></div><p class="pct">{{−NN%}}</p></div>
+<div class="bar"><p class="lab">{{지표 이름 — 「편집기 · 사용자가 하는 일」, 예: 블록 · 모델을 가져올 때 최장 멈춤}}<span>{{규모 — 예: 파일 602개 · 요소 1.9만 개 / 블록 170개 · 선 163개 / 함수 96개 · 흐름 142개 — 에디터는 요소 개수}}</span></p><div class="track"><div class="bv"><div class="b before" style="width:80%"></div><span class="v p">{{이전}}</span></div><div class="bv"><div class="b after" style="width:{{폭}}%"></div><span class="v a">{{이후}}</span></div></div><p class="pct">{{−NN%}}</p></div>
 </div>
 <div class="strip">
-<div class="sbox"><p>{{원인 → 고친 것 한 줄}}</p></div>
+<div class="sbox"><p class="t">어떻게 고쳤나</p><p>{{원인 → 고친 것 한 줄}}</p></div>
 <div class="sbox warn"><p><b>{{함께 잡은 심각 결함}}</b> — {{한 줄}}</p></div>
 </div>
 <aside>{{측정 기준·스트레스 시험 여부·못 잰 것}}</aside>
