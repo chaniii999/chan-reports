@@ -10,6 +10,32 @@
 <aside>{{발표 첫마디}}</aside>
 </section>
 
+<!-- ①-a 월간 목표 (id="goal-month") — 표지 바로 뒤. 목표 카드 2개 안팎.
+     제목(h3) = 「대상<br>할 일 명사구」 두 줄 — 예: 「블록 에디터<br>안정성 확보와 최적화」. 설명 2~3줄은 구 단위로 <br>.
+     「이번 주」 칸 = 이 목표에 든 이번 주 결과(주제 장과 같은 수치). -->
+<section id="goal-month">
+<div class="top"><p class="eyebrow">업무 목표 · {{MONTH}}월 월간</p></div>
+<h2>월간 목표</h2>
+<div class="mg">
+<div class="gc"><p class="no">목표 1</p><h3>{{대상}}<br>{{할 일 — 명사구}}</h3><p class="why">{{무엇을 지키고,<br>무엇을 줄이나}}</p><div class="wk"><p class="t">이번 주</p><p>{{결과 1}}<br>{{결과 2}} <b>{{−NN%}}</b></p></div></div>
+<div class="gc"><p class="no">목표 2</p><h3>{{대상}}<br>{{할 일 — 명사구}}</h3><p class="why">{{어디에서<br>무엇을 바꾸나}}</p><div class="wk"><p class="t">이번 주</p><p>{{결과}} <b>{{−NN%}}</b> · {{결과}} <b>{{−NN%}}</b><br>{{결과}} <b>{{N건}}</b></p></div></div>
+</div>
+<aside>{{목표 둘을 한 문장씩 · 「이번 주」 칸이 무엇을 보여 주는지}}</aside>
+</section>
+
+<!-- ①-b 주간 목표와 수행 결과 (id="goal-week") — 행 하나 = 주간 목표 하나. 목표 아래 작은 줄에 어느 월간 목표인지,
+     변화 칸은 −NN% 또는 N건·해결, 장 칸은 그 결과를 설명하는 주제 장 번호. 모든 월간 목표가 한 행 이상 가져야 한다. -->
+<section id="goal-week">
+<div class="top"><p class="eyebrow">업무 목표 · {{MONTH}}월 {{WEEKNUM}}주차 주간</p></div>
+<h2>주간 목표와 수행 결과</h2>
+<div class="gt">
+<div class="gr head"><p>목표</p><p>수행 결과</p><p class="c">변화</p><p class="c">장</p></div>
+<div class="gr"><p class="g">{{무엇을 줄이기 / 어떻게 되게}}<span>{{대상}} · 목표 {{N}}</span></p><p class="r">{{지표}} {{이전}}초 → <b>{{이후}}초</b></p><p class="c p">{{−NN%}}</p><p class="c s">{{01}}</p></div>
+<div class="gr"><p class="g">{{수치 없는 목표}}<span>{{대상}} · 목표 {{N}}</span></p><p class="r">{{무엇을<br>해결}}</p><p class="c p">{{N건|해결}}</p><p class="c s">{{04}}</p></div>
+</div>
+<aside>{{어느 행이 어느 월간 목표인지 · 수치는 뒤 장에서}}</aside>
+</section>
+
 <!-- 주제 장 머리: 왼쪽 주제 번호·이름·상태, 오른쪽 그 주제가 바꾼 패키지 id 칩(전부). 한눈에 장은 두지 않는다.
 ② 주제 — 전후 막대 (id="t1" 등). 막대 폭: 이전 80%, 이후 = 이후/이전 × 80% (최소 0.6%). 크게 줄어든 것부터 -->
 <section id="t1">
